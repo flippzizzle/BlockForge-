@@ -885,13 +885,21 @@
           <div class="editor-subbar-left">
             <span class="cat-legend"><span class="cat-dot" style="background:#3b82f6"></span>HTML</span>
             <span class="cat-legend"><span class="cat-dot" style="background:#8b5cf6"></span>CSS</span>
-            <span class="cat-legend"><span class="cat-dot" style="background:#f59e0b"></span>JavaScript</span>
+            <span class="cat-legend"><span class="cat-dot" style="background:#f59e0b"></span>JS</span>
+            <span class="cat-legend"><span class="cat-dot" style="background:#10b981"></span>Game</span>
+            <span class="cat-legend"><span class="cat-dot" style="background:#06b6d4"></span>Canvas</span>
+            <span class="cat-legend"><span class="cat-dot" style="background:#f43f5e"></span>Sprites</span>
           </div>
           <div class="editor-controls">
             <button id="btnZoomOut" class="mini-btn" title="Zoom Out">-</button>
             <button id="btnZoomReset" class="mini-btn" title="Center Workspace">Fit</button>
             <button id="btnZoomIn" class="mini-btn" title="Zoom In">+</button>
-            <button id="btnResetStarter" class="mini-btn" title="Restore Hello World Counter">Starter</button>
+            <select id="templateSelect" class="mini-btn" aria-label="Load Starter Template" title="Load Starter or Game Template">
+              <option value="">Templates…</option>
+              <option value="counter">Starter: Counter</option>
+              <option value="coin">Game: Coin Catcher</option>
+              <option value="bounce">Game: Paddle Bounce</option>
+            </select>
           </div>
         </div>
         <div id="blocklyDiv"></div>
@@ -1017,8 +1025,12 @@
       <block type="html_page_container"></block>
       <block type="html_heading"></block>
       <block type="html_paragraph"></block>
+      <block type="html_span"></block>
       <block type="html_button"></block>
+      <block type="html_canvas"></block>
+      <block type="html_progress"></block>
       <block type="html_input"></block>
+      <block type="html_select"></block>
       <block type="html_image"></block>
       <block type="html_div"></block>
       <block type="html_link"></block>
@@ -1027,52 +1039,147 @@
       <block type="css_bg_color"></block>
       <block type="css_text_color"></block>
       <block type="css_font_size"></block>
+      <block type="css_text_align"></block>
       <block type="css_spacing"></block>
       <block type="css_flex_center"></block>
+      <block type="css_grid"></block>
       <block type="css_border_radius"></block>
+      <block type="css_border"></block>
+      <block type="css_box_shadow"></block>
       <block type="css_size"></block>
+      <block type="css_position"></block>
+      <block type="css_transition"></block>
       <block type="css_custom_class"></block>
     </category>
     <category name="JS Logic &amp; Events" colour="#F59E0B">
       <block type="js_on_click"></block>
+      <block type="js_on_input"></block>
       <block type="js_change_text">
         <value name="TEXT">
-          <shadow type="js_text_val">
-            <field name="TEXT">Updated!</field>
-          </shadow>
+          <shadow type="js_text_val"><field name="TEXT">Updated!</field></shadow>
+        </value>
+      </block>
+      <block type="js_set_style">
+        <value name="VALUE">
+          <shadow type="js_text_val"><field name="TEXT">#3b82f6</field></shadow>
+        </value>
+      </block>
+      <block type="js_set_progress">
+        <value name="VALUE">
+          <shadow type="js_number_val"><field name="NUM">75</field></shadow>
         </value>
       </block>
       <block type="js_toggle_class"></block>
       <block type="js_alert_log">
         <value name="MSG">
-          <shadow type="js_text_val">
-            <field name="TEXT">Hello from BlockForge!</field>
-          </shadow>
+          <shadow type="js_text_val"><field name="TEXT">Hello from BlockForge!</field></shadow>
         </value>
       </block>
       <block type="js_var_set">
         <value name="VALUE">
-          <shadow type="js_number_val">
-            <field name="NUM">0</field>
-          </shadow>
+          <shadow type="js_number_val"><field name="NUM">0</field></shadow>
         </value>
       </block>
       <block type="js_var_change"></block>
       <block type="js_if_else"></block>
       <block type="js_repeat_loop">
         <value name="TIMES">
-          <shadow type="js_number_val">
-            <field name="NUM">3</field>
-          </shadow>
+          <shadow type="js_number_val"><field name="NUM">3</field></shadow>
         </value>
       </block>
+      <block type="js_while_loop"></block>
       <block type="js_var_get"></block>
       <block type="js_get_input_val"></block>
       <block type="js_text_val"></block>
       <block type="js_number_val"></block>
       <block type="js_text_join"></block>
       <block type="js_math_op"></block>
+      <block type="js_random_int">
+        <value name="MIN"><shadow type="js_number_val"><field name="NUM">1</field></shadow></value>
+        <value name="MAX"><shadow type="js_number_val"><field name="NUM">100</field></shadow></value>
+      </block>
+      <block type="js_math_func">
+        <value name="NUM"><shadow type="js_number_val"><field name="NUM">3.7</field></shadow></value>
+      </block>
       <block type="js_compare"></block>
+      <block type="js_logic_op"></block>
+      <block type="js_logic_not"></block>
+      <block type="js_array_create"></block>
+      <block type="js_array_push">
+        <value name="ITEM"><shadow type="js_text_val"><field name="TEXT">item</field></shadow></value>
+      </block>
+      <block type="js_array_get">
+        <value name="INDEX"><shadow type="js_number_val"><field name="NUM">0</field></shadow></value>
+      </block>
+      <block type="js_array_length"></block>
+      <block type="js_save_score">
+        <value name="VAL"><shadow type="js_var_get"><field name="VAR">score</field></shadow></value>
+      </block>
+      <block type="js_load_score">
+        <value name="FALLBACK"><shadow type="js_number_val"><field name="NUM">0</field></shadow></value>
+      </block>
+    </category>
+    <category name="Game Loop &amp; Input" colour="#10B981">
+      <block type="game_loop"></block>
+      <block type="game_interval">
+        <value name="MS"><shadow type="js_number_val"><field name="NUM">1000</field></shadow></value>
+      </block>
+      <block type="game_timeout">
+        <value name="MS"><shadow type="js_number_val"><field name="NUM">500</field></shadow></value>
+      </block>
+      <block type="game_on_key"></block>
+      <block type="game_key_down"></block>
+      <block type="game_pointer_event"></block>
+      <block type="game_pointer_coord"></block>
+      <block type="game_delta_time"></block>
+    </category>
+    <category name="Canvas &amp; Drawing" colour="#06B6D4">
+      <block type="canvas_init"></block>
+      <block type="canvas_clear"></block>
+      <block type="canvas_bg"></block>
+      <block type="canvas_draw_rect">
+        <value name="X"><shadow type="js_number_val"><field name="NUM">40</field></shadow></value>
+        <value name="Y"><shadow type="js_number_val"><field name="NUM">40</field></shadow></value>
+        <value name="W"><shadow type="js_number_val"><field name="NUM">48</field></shadow></value>
+        <value name="H"><shadow type="js_number_val"><field name="NUM">48</field></shadow></value>
+      </block>
+      <block type="canvas_draw_circle">
+        <value name="X"><shadow type="js_number_val"><field name="NUM">160</field></shadow></value>
+        <value name="Y"><shadow type="js_number_val"><field name="NUM">120</field></shadow></value>
+        <value name="R"><shadow type="js_number_val"><field name="NUM">20</field></shadow></value>
+      </block>
+      <block type="canvas_draw_text">
+        <value name="TEXT"><shadow type="js_text_val"><field name="TEXT">Score: 0</field></shadow></value>
+        <value name="X"><shadow type="js_number_val"><field name="NUM">16</field></shadow></value>
+        <value name="Y"><shadow type="js_number_val"><field name="NUM">28</field></shadow></value>
+      </block>
+      <block type="canvas_draw_line">
+        <value name="X1"><shadow type="js_number_val"><field name="NUM">0</field></shadow></value>
+        <value name="Y1"><shadow type="js_number_val"><field name="NUM">0</field></shadow></value>
+        <value name="X2"><shadow type="js_number_val"><field name="NUM">120</field></shadow></value>
+        <value name="Y2"><shadow type="js_number_val"><field name="NUM">120</field></shadow></value>
+      </block>
+      <block type="canvas_size"></block>
+    </category>
+    <category name="Sprites, Physics &amp; SFX" colour="#F43F5E">
+      <block type="sprite_create">
+        <value name="X"><shadow type="js_number_val"><field name="NUM">140</field></shadow></value>
+        <value name="Y"><shadow type="js_number_val"><field name="NUM">120</field></shadow></value>
+        <value name="W"><shadow type="js_number_val"><field name="NUM">32</field></shadow></value>
+        <value name="H"><shadow type="js_number_val"><field name="NUM">32</field></shadow></value>
+        <value name="VX"><shadow type="js_number_val"><field name="NUM">3</field></shadow></value>
+        <value name="VY"><shadow type="js_number_val"><field name="NUM">2</field></shadow></value>
+      </block>
+      <block type="sprite_draw"></block>
+      <block type="sprite_move"></block>
+      <block type="sprite_bounce_edges"></block>
+      <block type="sprite_clamp_edges"></block>
+      <block type="sprite_prop_set">
+        <value name="VALUE"><shadow type="js_number_val"><field name="NUM">100</field></shadow></value>
+      </block>
+      <block type="sprite_prop_get"></block>
+      <block type="sprite_collides"></block>
+      <block type="game_play_tone"></block>
     </category>
   </xml>
 
@@ -1168,9 +1275,12 @@
       }
 
       function defineCustomBlocks() {
-        const BLUE = 215;
-        const PURPLE = 265;
-        const AMBER = 38;
+        const BLUE = '#3B82F6';
+        const PURPLE = '#8B5CF6';
+        const AMBER = '#F59E0B';
+        const EMERALD = '#10B981';
+        const CYAN = '#06B6D4';
+        const ROSE = '#F43F5E';
 
         Blockly.common.defineBlocksWithJsonArray([
           // --- HTML ELEMENTS (Blue) ---
@@ -1209,6 +1319,19 @@
             tooltip: 'Creates a paragraph (<p>) element.'
           },
           {
+            type: 'html_span',
+            message0: 'Badge / Span text %1 id %2 class %3',
+            args0: [
+              { type: 'field_input', name: 'TEXT', text: 'Score: 0' },
+              { type: 'field_input', name: 'ID', text: 'score-badge' },
+              { type: 'field_input', name: 'CLASS', text: 'badge' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Inline <span> element ideal for HUD scores, lives, or badges.'
+          },
+          {
             type: 'html_button',
             message0: 'Button text %1 id %2',
             args0: [
@@ -1219,6 +1342,32 @@
             nextStatement: null,
             colour: BLUE,
             tooltip: 'Creates a clickable button with an ID.'
+          },
+          {
+            type: 'html_canvas',
+            message0: 'Game Canvas id %1 width %2 height %3',
+            args0: [
+              { type: 'field_input', name: 'ID', text: 'game-canvas' },
+              { type: 'field_number', name: 'WIDTH', value: 320, min: 40, max: 1920 },
+              { type: 'field_number', name: 'HEIGHT', value: 240, min: 40, max: 1080 }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Creates an HTML5 2D <canvas> for games and animations.'
+          },
+          {
+            type: 'html_progress',
+            message0: 'Health / Progress Bar id %1 value %2 max %3',
+            args0: [
+              { type: 'field_input', name: 'ID', text: 'hp-bar' },
+              { type: 'field_number', name: 'VALUE', value: 100 },
+              { type: 'field_number', name: 'MAX', value: 100 }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Creates a <progress> bar for HP, XP, or loading state.'
           },
           {
             type: 'html_input',
@@ -1236,6 +1385,18 @@
             nextStatement: null,
             colour: BLUE,
             tooltip: 'Creates an HTML input box.'
+          },
+          {
+            type: 'html_select',
+            message0: 'Dropdown Select id %1 options %2',
+            args0: [
+              { type: 'field_input', name: 'ID', text: 'difficulty' },
+              { type: 'field_input', name: 'OPTIONS', text: 'Easy,Normal,Hard' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Creates a <select> dropdown with comma-separated options.'
           },
           {
             type: 'html_image',
@@ -1316,6 +1477,19 @@
             tooltip: 'Sets font-size (e.g. 24px or 1.5rem).'
           },
           {
+            type: 'css_text_align',
+            message0: 'Text Align target %1 align %2 weight %3',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: '#title' },
+              { type: 'field_dropdown', name: 'ALIGN', options: [['center', 'center'], ['left', 'left'], ['right', 'right']] },
+              { type: 'field_dropdown', name: 'WEIGHT', options: [['700 bold', '700'], ['400 normal', '400'], ['800 extra', '800']] }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Sets text-align and font-weight.'
+          },
+          {
             type: 'css_spacing',
             message0: 'Set %1 target %2 value %3',
             args0: [
@@ -1342,6 +1516,19 @@
             tooltip: 'Centers child elements using display: flex.'
           },
           {
+            type: 'css_grid',
+            message0: 'CSS Grid target %1 cols %2 gap %3',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: '#controls' },
+              { type: 'field_input', name: 'COLS', text: 'repeat(3, 1fr)' },
+              { type: 'field_input', name: 'GAP', text: '8px' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Creates a CSS Grid layout (great for game pads or card grids).'
+          },
+          {
             type: 'css_border_radius',
             message0: 'Border Radius target %1 radius %2',
             args0: [
@@ -1352,6 +1539,30 @@
             nextStatement: null,
             colour: PURPLE,
             tooltip: 'Rounds corners with border-radius.'
+          },
+          {
+            type: 'css_border',
+            message0: 'Border target %1 border %2',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: '#game-canvas' },
+              { type: 'field_input', name: 'BORDER', text: '2px solid #3b82f6' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Sets CSS border (e.g. 2px solid #3b82f6).'
+          },
+          {
+            type: 'css_box_shadow',
+            message0: 'Glow / Shadow target %1 shadow %2',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: '#game-canvas' },
+              { type: 'field_input', name: 'SHADOW', text: '0 8px 28px rgba(59,130,246,0.3)' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Adds box-shadow or neon glow.'
           },
           {
             type: 'css_size',
@@ -1365,6 +1576,32 @@
             nextStatement: null,
             colour: PURPLE,
             tooltip: 'Sets width and height CSS properties.'
+          },
+          {
+            type: 'css_position',
+            message0: 'Position target %1 mode %2 top %3 left %4',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: '#hud' },
+              { type: 'field_dropdown', name: 'POS', options: [['relative', 'relative'], ['absolute', 'absolute'], ['fixed', 'fixed']] },
+              { type: 'field_input', name: 'TOP', text: '0px' },
+              { type: 'field_input', name: 'LEFT', text: '0px' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Sets CSS position, top, and left.'
+          },
+          {
+            type: 'css_transition',
+            message0: 'Smooth Transition target %1 duration %2',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: 'button' },
+              { type: 'field_input', name: 'DURATION', text: '0.2s' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Animates CSS property changes smoothly.'
           },
           {
             type: 'css_custom_class',
@@ -1393,6 +1630,17 @@
             tooltip: 'Runs statements whenever the element with the given ID is clicked.'
           },
           {
+            type: 'js_on_input',
+            message0: 'On Input Change id %1',
+            args0: [{ type: 'field_input', name: 'ID', text: 'user-input' }],
+            message1: 'do %1',
+            args1: [{ type: 'input_statement', name: 'DO' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Runs whenever an input or select element value changes.'
+          },
+          {
             type: 'js_change_text',
             message0: 'Change Text of id %1 to %2',
             args0: [
@@ -1403,6 +1651,45 @@
             nextStatement: null,
             colour: AMBER,
             tooltip: 'Updates textContent of an element by ID.'
+          },
+          {
+            type: 'js_set_style',
+            message0: 'Set Style id %1 prop %2 value %3',
+            args0: [
+              { type: 'field_input', name: 'ID', text: 'card' },
+              {
+                type: 'field_dropdown',
+                name: 'PROP',
+                options: [
+                  ['backgroundColor', 'backgroundColor'],
+                  ['color', 'color'],
+                  ['width', 'width'],
+                  ['height', 'height'],
+                  ['left', 'left'],
+                  ['top', 'top'],
+                  ['opacity', 'opacity'],
+                  ['display', 'display'],
+                  ['transform', 'transform']
+                ]
+              },
+              { type: 'input_value', name: 'VALUE' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Dynamically updates an element inline CSS style.'
+          },
+          {
+            type: 'js_set_progress',
+            message0: 'Set Progress Bar id %1 value %2',
+            args0: [
+              { type: 'field_input', name: 'ID', text: 'hp-bar' },
+              { type: 'input_value', name: 'VALUE' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Updates the numeric value of a <progress> bar.'
           },
           {
             type: 'js_toggle_class',
@@ -1477,6 +1764,17 @@
             tooltip: 'Loops a fixed number of times.'
           },
           {
+            type: 'js_while_loop',
+            message0: 'While %1',
+            args0: [{ type: 'input_value', name: 'COND', check: 'Boolean' }],
+            message1: 'do %1',
+            args1: [{ type: 'input_statement', name: 'DO' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Loops while condition is true (includes safety guard).'
+          },
+          {
             type: 'js_var_get',
             message0: 'var %1',
             args0: [{ type: 'field_input', name: 'VAR', text: 'count' }],
@@ -1490,7 +1788,7 @@
             args0: [{ type: 'field_input', name: 'ID', text: 'user-input' }],
             output: 'String',
             colour: AMBER,
-            tooltip: 'Reads .value from an input box.'
+            tooltip: 'Reads .value from an input or select element.'
           },
           {
             type: 'js_text_val',
@@ -1525,13 +1823,41 @@
             message0: '%1 %2 %3',
             args0: [
               { type: 'input_value', name: 'A' },
-              { type: 'field_dropdown', name: 'OP', options: [['+', '+'], ['-', '-'], ['×', '*'], ['÷', '/']] },
+              { type: 'field_dropdown', name: 'OP', options: [['+', '+'], ['-', '-'], ['×', '*'], ['÷', '/'], ['%', '%']] },
               { type: 'input_value', name: 'B' }
             ],
             inputsInline: true,
             output: 'Number',
             colour: AMBER,
             tooltip: 'Arithmetic operation.'
+          },
+          {
+            type: 'js_random_int',
+            message0: 'random int %1 to %2',
+            args0: [
+              { type: 'input_value', name: 'MIN' },
+              { type: 'input_value', name: 'MAX' }
+            ],
+            inputsInline: true,
+            output: 'Number',
+            colour: AMBER,
+            tooltip: 'Returns a random integer between min and max inclusive.'
+          },
+          {
+            type: 'js_math_func',
+            message0: 'Math.%1 ( %2 )',
+            args0: [
+              {
+                type: 'field_dropdown',
+                name: 'FN',
+                options: [['floor', 'floor'], ['round', 'round'], ['ceil', 'ceil'], ['abs', 'abs'], ['sqrt', 'sqrt'], ['sin', 'sin'], ['cos', 'cos']]
+              },
+              { type: 'input_value', name: 'NUM' }
+            ],
+            inputsInline: true,
+            output: 'Number',
+            colour: AMBER,
+            tooltip: 'Standard Math helper function.'
           },
           {
             type: 'js_compare',
@@ -1549,6 +1875,423 @@
             output: 'Boolean',
             colour: AMBER,
             tooltip: 'Compares two values.'
+          },
+          {
+            type: 'js_logic_op',
+            message0: '%1 %2 %3',
+            args0: [
+              { type: 'input_value', name: 'A', check: 'Boolean' },
+              { type: 'field_dropdown', name: 'OP', options: [['AND', '&&'], ['OR', '||']] },
+              { type: 'input_value', name: 'B', check: 'Boolean' }
+            ],
+            inputsInline: true,
+            output: 'Boolean',
+            colour: AMBER,
+            tooltip: 'Boolean AND / OR logic.'
+          },
+          {
+            type: 'js_logic_not',
+            message0: 'NOT %1',
+            args0: [{ type: 'input_value', name: 'VAL', check: 'Boolean' }],
+            output: 'Boolean',
+            colour: AMBER,
+            tooltip: 'Negates a boolean condition.'
+          },
+          {
+            type: 'js_array_create',
+            message0: 'Create List %1 items %2',
+            args0: [
+              { type: 'field_input', name: 'VAR', text: 'enemies' },
+              { type: 'field_input', name: 'ITEMS', text: '' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Creates an array/list (leave items empty for []).'
+          },
+          {
+            type: 'js_array_push',
+            message0: 'Add to List %1 item %2',
+            args0: [
+              { type: 'field_input', name: 'VAR', text: 'enemies' },
+              { type: 'input_value', name: 'ITEM' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Pushes an item onto a list.'
+          },
+          {
+            type: 'js_array_get',
+            message0: 'list %1 [ %2 ]',
+            args0: [
+              { type: 'field_input', name: 'VAR', text: 'enemies' },
+              { type: 'input_value', name: 'INDEX' }
+            ],
+            inputsInline: true,
+            output: null,
+            colour: AMBER,
+            tooltip: 'Reads an item at index from a list.'
+          },
+          {
+            type: 'js_array_length',
+            message0: 'length of list %1',
+            args0: [{ type: 'field_input', name: 'VAR', text: 'enemies' }],
+            output: 'Number',
+            colour: AMBER,
+            tooltip: 'Returns the number of items in a list.'
+          },
+          {
+            type: 'js_save_score',
+            message0: 'Save High Score key %1 value %2',
+            args0: [
+              { type: 'field_input', name: 'KEY', text: 'highscore' },
+              { type: 'input_value', name: 'VAL' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Saves a score or value into browser localStorage.'
+          },
+          {
+            type: 'js_load_score',
+            message0: 'load score key %1 default %2',
+            args0: [
+              { type: 'field_input', name: 'KEY', text: 'highscore' },
+              { type: 'input_value', name: 'FALLBACK' }
+            ],
+            inputsInline: true,
+            output: 'Number',
+            colour: AMBER,
+            tooltip: 'Loads a saved number from localStorage.'
+          },
+
+          // --- GAME LOOP & INPUT (Emerald) ---
+          {
+            type: 'game_loop',
+            message0: 'Game Loop (60 FPS)',
+            message1: 'every frame %1',
+            args1: [{ type: 'input_statement', name: 'DO' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: EMERALD,
+            tooltip: 'Runs continuously on every animation frame (~60 FPS).'
+          },
+          {
+            type: 'game_interval',
+            message0: 'Every %1 ms',
+            args0: [{ type: 'input_value', name: 'MS' }],
+            message1: 'do %1',
+            args1: [{ type: 'input_statement', name: 'DO' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: EMERALD,
+            tooltip: 'Repeats code on a timer (e.g. countdown timers or enemy spawners).'
+          },
+          {
+            type: 'game_timeout',
+            message0: 'After %1 ms',
+            args0: [{ type: 'input_value', name: 'MS' }],
+            message1: 'do %1',
+            args1: [{ type: 'input_statement', name: 'DO' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: EMERALD,
+            tooltip: 'Runs code once after a delay.'
+          },
+          {
+            type: 'game_on_key',
+            message0: 'On Key %1 key %2',
+            args0: [
+              { type: 'field_dropdown', name: 'EVENT', options: [['Pressed', 'keydown'], ['Released', 'keyup']] },
+              {
+                type: 'field_dropdown',
+                name: 'KEY',
+                options: [
+                  ['Space', ' '], ['ArrowUp', 'ArrowUp'], ['ArrowDown', 'ArrowDown'],
+                  ['ArrowLeft', 'ArrowLeft'], ['ArrowRight', 'ArrowRight'],
+                  ['W', 'w'], ['A', 'a'], ['S', 's'], ['D', 'd'], ['Any Key', '*']
+                ]
+              }
+            ],
+            message1: 'do %1',
+            args1: [{ type: 'input_statement', name: 'DO' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: EMERALD,
+            tooltip: 'Runs when a keyboard key is pressed or released.'
+          },
+          {
+            type: 'game_key_down',
+            message0: 'key %1 held?',
+            args0: [
+              {
+                type: 'field_dropdown',
+                name: 'KEY',
+                options: [
+                  ['ArrowLeft', 'ArrowLeft'], ['ArrowRight', 'ArrowRight'],
+                  ['ArrowUp', 'ArrowUp'], ['ArrowDown', 'ArrowDown'],
+                  ['Space', ' '], ['W', 'w'], ['A', 'a'], ['S', 's'], ['D', 'd']
+                ]
+              }
+            ],
+            output: 'Boolean',
+            colour: EMERALD,
+            tooltip: 'True while the selected key is being held down (great inside Game Loop).'
+          },
+          {
+            type: 'game_pointer_event',
+            message0: 'On Canvas %1 pointer %2',
+            args0: [
+              { type: 'field_input', name: 'ID', text: 'game-canvas' },
+              { type: 'field_dropdown', name: 'EVENT', options: [['Tap / Down', 'pointerdown'], ['Move / Drag', 'pointermove'], ['Release / Up', 'pointerup']] }
+            ],
+            message1: 'do %1',
+            args1: [{ type: 'input_statement', name: 'DO' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: EMERALD,
+            tooltip: 'Handles mouse or touch events on a canvas and updates pointer X / Y.'
+          },
+          {
+            type: 'game_pointer_coord',
+            message0: 'pointer %1',
+            args0: [{ type: 'field_dropdown', name: 'AXIS', options: [['X', 'x'], ['Y', 'y']] }],
+            output: 'Number',
+            colour: EMERALD,
+            tooltip: 'Returns the latest canvas touch/mouse X or Y coordinate.'
+          },
+          {
+            type: 'game_delta_time',
+            message0: 'delta time (sec)',
+            output: 'Number',
+            colour: EMERALD,
+            tooltip: 'Seconds elapsed since the previous frame in Game Loop.'
+          },
+
+          // --- CANVAS & DRAWING (Cyan) ---
+          {
+            type: 'canvas_init',
+            message0: 'Setup 2D Canvas id %1',
+            args0: [{ type: 'field_input', name: 'ID', text: 'game-canvas' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: CYAN,
+            tooltip: 'Binds canvas & ctx to the specified <canvas> ID.'
+          },
+          {
+            type: 'canvas_clear',
+            message0: 'Clear Canvas',
+            previousStatement: null,
+            nextStatement: null,
+            colour: CYAN,
+            tooltip: 'Clears the entire 2D canvas.'
+          },
+          {
+            type: 'canvas_bg',
+            message0: 'Fill Canvas Background %1',
+            args0: [{ type: 'field_colour', name: 'COLOR', colour: '#0f172a' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: CYAN,
+            tooltip: 'Fills the canvas with a solid background color.'
+          },
+          {
+            type: 'canvas_draw_rect',
+            message0: 'Draw Rect x %1 y %2 w %3 h %4 color %5',
+            args0: [
+              { type: 'input_value', name: 'X' },
+              { type: 'input_value', name: 'Y' },
+              { type: 'input_value', name: 'W' },
+              { type: 'input_value', name: 'H' },
+              { type: 'field_colour', name: 'COLOR', colour: '#3b82f6' }
+            ],
+            inputsInline: true,
+            previousStatement: null,
+            nextStatement: null,
+            colour: CYAN,
+            tooltip: 'Draws a filled rectangle on the canvas.'
+          },
+          {
+            type: 'canvas_draw_circle',
+            message0: 'Draw Circle x %1 y %2 radius %3 color %4',
+            args0: [
+              { type: 'input_value', name: 'X' },
+              { type: 'input_value', name: 'Y' },
+              { type: 'input_value', name: 'R' },
+              { type: 'field_colour', name: 'COLOR', colour: '#f59e0b' }
+            ],
+            inputsInline: true,
+            previousStatement: null,
+            nextStatement: null,
+            colour: CYAN,
+            tooltip: 'Draws a filled circle on the canvas.'
+          },
+          {
+            type: 'canvas_draw_text',
+            message0: 'Draw Text %1 x %2 y %3 size %4 color %5',
+            args0: [
+              { type: 'input_value', name: 'TEXT' },
+              { type: 'input_value', name: 'X' },
+              { type: 'input_value', name: 'Y' },
+              { type: 'field_number', name: 'SIZE', value: 18, min: 8, max: 120 },
+              { type: 'field_colour', name: 'COLOR', colour: '#f8fafc' }
+            ],
+            inputsInline: true,
+            previousStatement: null,
+            nextStatement: null,
+            colour: CYAN,
+            tooltip: 'Draws text directly onto the 2D canvas.'
+          },
+          {
+            type: 'canvas_draw_line',
+            message0: 'Draw Line x1 %1 y1 %2 x2 %3 y2 %4 width %5 color %6',
+            args0: [
+              { type: 'input_value', name: 'X1' },
+              { type: 'input_value', name: 'Y1' },
+              { type: 'input_value', name: 'X2' },
+              { type: 'input_value', name: 'Y2' },
+              { type: 'field_number', name: 'WIDTH', value: 3, min: 1, max: 40 },
+              { type: 'field_colour', name: 'COLOR', colour: '#22d3ee' }
+            ],
+            inputsInline: true,
+            previousStatement: null,
+            nextStatement: null,
+            colour: CYAN,
+            tooltip: 'Draws a line between two coordinates.'
+          },
+          {
+            type: 'canvas_size',
+            message0: 'canvas %1',
+            args0: [{ type: 'field_dropdown', name: 'DIM', options: [['width', 'width'], ['height', 'height']] }],
+            output: 'Number',
+            colour: CYAN,
+            tooltip: 'Returns the width or height of the canvas.'
+          },
+
+          // --- SPRITES, PHYSICS & SFX (Rose) ---
+          {
+            type: 'sprite_create',
+            message0: 'Create Sprite %1 x %2 y %3 w %4 h %5 vx %6 vy %7 color %8',
+            args0: [
+              { type: 'field_input', name: 'NAME', text: 'player' },
+              { type: 'input_value', name: 'X' },
+              { type: 'input_value', name: 'Y' },
+              { type: 'input_value', name: 'W' },
+              { type: 'input_value', name: 'H' },
+              { type: 'input_value', name: 'VX' },
+              { type: 'input_value', name: 'VY' },
+              { type: 'field_colour', name: 'COLOR', colour: '#3b82f6' }
+            ],
+            inputsInline: true,
+            previousStatement: null,
+            nextStatement: null,
+            colour: ROSE,
+            tooltip: 'Creates a sprite object with position, size, velocity, and color.'
+          },
+          {
+            type: 'sprite_draw',
+            message0: 'Draw Sprite %1 shape %2',
+            args0: [
+              { type: 'field_input', name: 'NAME', text: 'player' },
+              { type: 'field_dropdown', name: 'SHAPE', options: [['Rectangle', 'rect'], ['Circle', 'circle']] }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: ROSE,
+            tooltip: 'Renders a sprite onto the 2D canvas.'
+          },
+          {
+            type: 'sprite_move',
+            message0: 'Move Sprite %1 by velocity',
+            args0: [{ type: 'field_input', name: 'NAME', text: 'player' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: ROSE,
+            tooltip: 'Adds vx and vy to sprite x and y.'
+          },
+          {
+            type: 'sprite_bounce_edges',
+            message0: 'Bounce Sprite %1 off canvas edges',
+            args0: [{ type: 'field_input', name: 'NAME', text: 'ball' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: ROSE,
+            tooltip: 'Keeps sprite in bounds and reverses velocity when hitting walls.'
+          },
+          {
+            type: 'sprite_clamp_edges',
+            message0: 'Keep Sprite %1 inside canvas',
+            args0: [{ type: 'field_input', name: 'NAME', text: 'player' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: ROSE,
+            tooltip: 'Clamps sprite position inside the canvas boundaries.'
+          },
+          {
+            type: 'sprite_prop_set',
+            message0: 'Set Sprite %1 . %2 = %3',
+            args0: [
+              { type: 'field_input', name: 'NAME', text: 'player' },
+              {
+                type: 'field_dropdown',
+                name: 'PROP',
+                options: [['x', 'x'], ['y', 'y'], ['vx', 'vx'], ['vy', 'vy'], ['w', 'w'], ['h', 'h'], ['color', 'color']]
+              },
+              { type: 'input_value', name: 'VALUE' }
+            ],
+            inputsInline: true,
+            previousStatement: null,
+            nextStatement: null,
+            colour: ROSE,
+            tooltip: 'Sets a sprite property (x, y, vx, vy, w, h, color).'
+          },
+          {
+            type: 'sprite_prop_get',
+            message0: 'sprite %1 . %2',
+            args0: [
+              { type: 'field_input', name: 'NAME', text: 'player' },
+              {
+                type: 'field_dropdown',
+                name: 'PROP',
+                options: [['x', 'x'], ['y', 'y'], ['vx', 'vx'], ['vy', 'vy'], ['w', 'w'], ['h', 'h']]
+              }
+            ],
+            output: 'Number',
+            colour: ROSE,
+            tooltip: 'Reads a numeric property of a sprite.'
+          },
+          {
+            type: 'sprite_collides',
+            message0: 'sprite %1 touches %2 ?',
+            args0: [
+              { type: 'field_input', name: 'A', text: 'player' },
+              { type: 'field_input', name: 'B', text: 'coin' }
+            ],
+            output: 'Boolean',
+            colour: ROSE,
+            tooltip: 'AABB bounding-box collision check between two sprites.'
+          },
+          {
+            type: 'game_play_tone',
+            message0: 'Play Retro Sound %1',
+            args0: [
+              {
+                type: 'field_dropdown',
+                name: 'PRESET',
+                options: [
+                  ['Coin Pickup', 'coin'],
+                  ['Jump', 'jump'],
+                  ['Bounce / Hit', 'hit'],
+                  ['Powerup', 'powerup'],
+                  ['Game Over', 'gameover']
+                ]
+              }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: ROSE,
+            tooltip: 'Synthesizes a zero-asset retro sound effect via Web Audio API.'
           }
         ]);
       }
@@ -1561,6 +2304,17 @@
         const cssRules = new Map();
         const jsLines = [];
         const declaredVars = new Set();
+
+        const helpers = {
+          canvasId: null,
+          needsCanvasCtx: false,
+          hasExplicitCanvasInit: false,
+          needsKeys: false,
+          needsPointer: false,
+          needsDeltaTime: false,
+          needsTone: false,
+          needsCollision: false
+        };
 
         function addCssProp(selector, prop, val) {
           const sel = sanitizeCssSelector(selector);
@@ -1606,10 +2360,33 @@
                 bodyLines.push(`${pad}<p${id}>${text}</p>`);
                 break;
               }
+              case 'html_span': {
+                const text = escapeHtml(cur.getFieldValue('TEXT'));
+                const id = idAttr(cur.getFieldValue('ID'));
+                const clsRaw = String(cur.getFieldValue('CLASS') ?? '').trim();
+                const cls = clsRaw ? ` class="${escapeHtml(clsRaw)}"` : '';
+                bodyLines.push(`${pad}<span${id}${cls}>${text}</span>`);
+                break;
+              }
               case 'html_button': {
                 const text = escapeHtml(cur.getFieldValue('TEXT'));
                 const id = idAttr(cur.getFieldValue('ID'));
                 bodyLines.push(`${pad}<button type="button"${id}>${text}</button>`);
+                break;
+              }
+              case 'html_canvas': {
+                const rawId = String(cur.getFieldValue('ID') ?? 'game-canvas').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'game-canvas';
+                if (!helpers.canvasId) helpers.canvasId = rawId;
+                const w = Number(cur.getFieldValue('WIDTH') ?? 320);
+                const h = Number(cur.getFieldValue('HEIGHT') ?? 240);
+                bodyLines.push(`${pad}<canvas id="${escapeHtml(rawId)}" width="${w}" height="${h}"></canvas>`);
+                break;
+              }
+              case 'html_progress': {
+                const id = idAttr(cur.getFieldValue('ID'));
+                const val = Number(cur.getFieldValue('VALUE') ?? 100);
+                const max = Number(cur.getFieldValue('MAX') ?? 100);
+                bodyLines.push(`${pad}<progress${id} value="${val}" max="${max}"></progress>`);
                 break;
               }
               case 'html_input': {
@@ -1617,6 +2394,20 @@
                 const ph = escapeHtml(cur.getFieldValue('PLACEHOLDER'));
                 const id = idAttr(cur.getFieldValue('ID'));
                 bodyLines.push(`${pad}<input type="${type}"${id} placeholder="${ph}" />`);
+                break;
+              }
+              case 'html_select': {
+                const id = idAttr(cur.getFieldValue('ID'));
+                const opts = String(cur.getFieldValue('OPTIONS') ?? 'Option 1')
+                  .split(',')
+                  .map(s => s.trim())
+                  .filter(Boolean);
+                bodyLines.push(`${pad}<select${id}>`);
+                opts.forEach(opt => {
+                  const safe = escapeHtml(opt);
+                  bodyLines.push(`${pad}  <option value="${safe}">${safe}</option>`);
+                });
+                bodyLines.push(`${pad}</select>`);
                 break;
               }
               case 'html_image': {
@@ -1665,6 +2456,10 @@
               case 'css_font_size':
                 addCssProp(cur.getFieldValue('SELECTOR'), 'font-size', cur.getFieldValue('SIZE'));
                 break;
+              case 'css_text_align':
+                addCssProp(cur.getFieldValue('SELECTOR'), 'text-align', cur.getFieldValue('ALIGN'));
+                addCssProp(cur.getFieldValue('SELECTOR'), 'font-weight', cur.getFieldValue('WEIGHT'));
+                break;
               case 'css_spacing': {
                 const prop = cur.getFieldValue('PROP') === 'margin' ? 'margin' : 'padding';
                 addCssProp(cur.getFieldValue('SELECTOR'), prop, cur.getFieldValue('VALUE'));
@@ -1681,13 +2476,38 @@
                 if (gap && gap.trim()) addCssProp(sel, 'gap', gap);
                 break;
               }
+              case 'css_grid': {
+                const sel = cur.getFieldValue('SELECTOR');
+                addCssProp(sel, 'display', 'grid');
+                addCssProp(sel, 'grid-template-columns', cur.getFieldValue('COLS'));
+                addCssProp(sel, 'gap', cur.getFieldValue('GAP'));
+                break;
+              }
               case 'css_border_radius':
                 addCssProp(cur.getFieldValue('SELECTOR'), 'border-radius', cur.getFieldValue('RADIUS'));
+                break;
+              case 'css_border':
+                addCssProp(cur.getFieldValue('SELECTOR'), 'border', cur.getFieldValue('BORDER'));
+                break;
+              case 'css_box_shadow':
+                addCssProp(cur.getFieldValue('SELECTOR'), 'box-shadow', cur.getFieldValue('SHADOW'));
                 break;
               case 'css_size': {
                 const sel = cur.getFieldValue('SELECTOR');
                 addCssProp(sel, 'width', cur.getFieldValue('WIDTH'));
                 addCssProp(sel, 'height', cur.getFieldValue('HEIGHT'));
+                break;
+              }
+              case 'css_position': {
+                const sel = cur.getFieldValue('SELECTOR');
+                addCssProp(sel, 'position', cur.getFieldValue('POS'));
+                addCssProp(sel, 'top', cur.getFieldValue('TOP'));
+                addCssProp(sel, 'left', cur.getFieldValue('LEFT'));
+                break;
+              }
+              case 'css_transition': {
+                const sel = cur.getFieldValue('SELECTOR');
+                addCssProp(sel, 'transition', `all ${cur.getFieldValue('DURATION')} ease`);
                 break;
               }
               case 'css_custom_class': {
@@ -1724,8 +2544,19 @@
             case 'js_math_op': {
               const a = evalValue(block.getInputTargetBlock('A'), '0');
               const b = evalValue(block.getInputTargetBlock('B'), '0');
-              const op = ['+', '-', '*', '/'].includes(block.getFieldValue('OP')) ? block.getFieldValue('OP') : '+';
+              const op = ['+', '-', '*', '/', '%'].includes(block.getFieldValue('OP')) ? block.getFieldValue('OP') : '+';
               return `(Number(${a}) ${op} Number(${b}))`;
+            }
+            case 'js_random_int': {
+              const min = evalValue(block.getInputTargetBlock('MIN'), '1');
+              const max = evalValue(block.getInputTargetBlock('MAX'), '100');
+              return `(Math.floor(Math.random() * (Number(${max}) - Number(${min}) + 1)) + Number(${min}))`;
+            }
+            case 'js_math_func': {
+              const allowed = ['floor', 'round', 'ceil', 'abs', 'sqrt', 'sin', 'cos'];
+              const fn = allowed.includes(block.getFieldValue('FN')) ? block.getFieldValue('FN') : 'floor';
+              const num = evalValue(block.getInputTargetBlock('NUM'), '0');
+              return `Math.${fn}(Number(${num}))`;
             }
             case 'js_compare': {
               const a = evalValue(block.getInputTargetBlock('A'), '0');
@@ -1733,6 +2564,59 @@
               const allowed = ['===', '!==', '>', '<', '>=', '<='];
               const op = allowed.includes(block.getFieldValue('OP')) ? block.getFieldValue('OP') : '===';
               return `(${a} ${op} ${b})`;
+            }
+            case 'js_logic_op': {
+              const a = evalValue(block.getInputTargetBlock('A'), 'false');
+              const b = evalValue(block.getInputTargetBlock('B'), 'false');
+              const op = block.getFieldValue('OP') === '||' ? '||' : '&&';
+              return `(${a} ${op} ${b})`;
+            }
+            case 'js_logic_not': {
+              const v = evalValue(block.getInputTargetBlock('VAL'), 'false');
+              return `(!(${v}))`;
+            }
+            case 'js_array_get': {
+              const arr = sanitizeIdentifier(block.getFieldValue('VAR'), 'list');
+              const idx = evalValue(block.getInputTargetBlock('INDEX'), '0');
+              return `${arr}[Number(${idx})]`;
+            }
+            case 'js_array_length': {
+              const arr = sanitizeIdentifier(block.getFieldValue('VAR'), 'list');
+              return `(${arr}?.length ?? 0)`;
+            }
+            case 'js_load_score': {
+              const key = JSON.stringify(String(block.getFieldValue('KEY') ?? 'highscore'));
+              const fb = evalValue(block.getInputTargetBlock('FALLBACK'), '0');
+              return `(Number(localStorage.getItem(${key})) || Number(${fb}))`;
+            }
+            case 'game_key_down': {
+              helpers.needsKeys = true;
+              const key = JSON.stringify(String(block.getFieldValue('KEY') ?? ' '));
+              return `Boolean(__keys[${key}])`;
+            }
+            case 'game_pointer_coord': {
+              helpers.needsPointer = true;
+              return block.getFieldValue('AXIS') === 'y' ? '__pointerY' : '__pointerX';
+            }
+            case 'game_delta_time': {
+              helpers.needsDeltaTime = true;
+              return '__dt';
+            }
+            case 'canvas_size': {
+              helpers.needsCanvasCtx = true;
+              return block.getFieldValue('DIM') === 'height' ? '(canvas?.height || 240)' : '(canvas?.width || 320)';
+            }
+            case 'sprite_prop_get': {
+              const name = sanitizeIdentifier(block.getFieldValue('NAME'), 'player');
+              const allowed = ['x', 'y', 'vx', 'vy', 'w', 'h'];
+              const prop = allowed.includes(block.getFieldValue('PROP')) ? block.getFieldValue('PROP') : 'x';
+              return `(${name}?.${prop} ?? 0)`;
+            }
+            case 'sprite_collides': {
+              helpers.needsCollision = true;
+              const a = sanitizeIdentifier(block.getFieldValue('A'), 'player');
+              const b = sanitizeIdentifier(block.getFieldValue('B'), 'coin');
+              return `__spritesCollide(${a}, ${b})`;
             }
             default:
               return fallback;
@@ -1765,11 +2649,13 @@
                 targetArr.push(`${pad}${varName} += ${delta};`);
                 break;
               }
-              case 'js_on_click': {
+              case 'js_on_click':
+              case 'js_on_input': {
+                const eventType = cur.type === 'js_on_input' ? 'input' : 'click';
                 const id = JSON.stringify(String(cur.getFieldValue('ID') ?? ''));
                 const inner = [];
                 emitJsChain(cur.getInputTargetBlock('DO'), indentLevel + 1, inner);
-                targetArr.push(`${pad}document.getElementById(${id})?.addEventListener("click", () => {`);
+                targetArr.push(`${pad}document.getElementById(${id})?.addEventListener("${eventType}", () => {`);
                 if (inner.length) {
                   targetArr.push(...inner);
                 } else {
@@ -1781,8 +2667,27 @@
               case 'js_change_text': {
                 const id = JSON.stringify(String(cur.getFieldValue('ID') ?? ''));
                 const textExpr = evalValue(cur.getInputTargetBlock('TEXT'), '""');
-                targetArr.push(`${pad}const el_${sanitizeIdentifier(cur.getFieldValue('ID'), 'node')} = document.getElementById(${id});`);
-                targetArr.push(`${pad}if (el_${sanitizeIdentifier(cur.getFieldValue('ID'), 'node')}) el_${sanitizeIdentifier(cur.getFieldValue('ID'), 'node')}.textContent = ${textExpr};`);
+                const varId = `el_${sanitizeIdentifier(cur.getFieldValue('ID'), 'node')}`;
+                targetArr.push(`${pad}const ${varId} = document.getElementById(${id});`);
+                targetArr.push(`${pad}if (${varId}) ${varId}.textContent = ${textExpr};`);
+                break;
+              }
+              case 'js_set_style': {
+                const id = JSON.stringify(String(cur.getFieldValue('ID') ?? ''));
+                const allowed = ['backgroundColor', 'color', 'width', 'height', 'left', 'top', 'opacity', 'display', 'transform'];
+                const prop = allowed.includes(cur.getFieldValue('PROP')) ? cur.getFieldValue('PROP') : 'backgroundColor';
+                const valExpr = evalValue(cur.getInputTargetBlock('VALUE'), '""');
+                const varId = `st_${sanitizeIdentifier(cur.getFieldValue('ID'), 'node')}`;
+                targetArr.push(`${pad}const ${varId} = document.getElementById(${id});`);
+                targetArr.push(`${pad}if (${varId}) ${varId}.style.${prop} = ${valExpr};`);
+                break;
+              }
+              case 'js_set_progress': {
+                const id = JSON.stringify(String(cur.getFieldValue('ID') ?? ''));
+                const valExpr = evalValue(cur.getInputTargetBlock('VALUE'), '0');
+                const varId = `pb_${sanitizeIdentifier(cur.getFieldValue('ID'), 'bar')}`;
+                targetArr.push(`${pad}const ${varId} = document.getElementById(${id});`);
+                targetArr.push(`${pad}if (${varId}) ${varId}.value = Number(${valExpr});`);
                 break;
               }
               case 'js_toggle_class': {
@@ -1822,6 +2727,274 @@
                 targetArr.push(`${pad}}`);
                 break;
               }
+              case 'js_while_loop': {
+                const cond = evalValue(cur.getInputTargetBlock('COND'), 'false');
+                const guardVar = `guard${indentLevel}`;
+                const inner = [];
+                emitJsChain(cur.getInputTargetBlock('DO'), indentLevel + 1, inner);
+                targetArr.push(`${pad}let ${guardVar} = 0;`);
+                targetArr.push(`${pad}while (${cond} && ${guardVar}++ < 10000) {`);
+                targetArr.push(...inner);
+                targetArr.push(`${pad}}`);
+                break;
+              }
+              case 'js_array_create': {
+                const varName = sanitizeIdentifier(cur.getFieldValue('VAR'), 'list');
+                const rawItems = String(cur.getFieldValue('ITEMS') ?? '').trim();
+                const itemsLiteral = rawItems
+                  ? JSON.stringify(rawItems.split(',').map(s => s.trim()))
+                  : '[]';
+                if (!declaredVars.has(varName)) {
+                  declaredVars.add(varName);
+                  targetArr.push(`${pad}let ${varName} = ${itemsLiteral};`);
+                } else {
+                  targetArr.push(`${pad}${varName} = ${itemsLiteral};`);
+                }
+                break;
+              }
+              case 'js_array_push': {
+                const varName = sanitizeIdentifier(cur.getFieldValue('VAR'), 'list');
+                const itemExpr = evalValue(cur.getInputTargetBlock('ITEM'), '""');
+                targetArr.push(`${pad}${varName}.push(${itemExpr});`);
+                break;
+              }
+              case 'js_save_score': {
+                const key = JSON.stringify(String(cur.getFieldValue('KEY') ?? 'highscore'));
+                const valExpr = evalValue(cur.getInputTargetBlock('VAL'), '0');
+                targetArr.push(`${pad}localStorage.setItem(${key}, String(${valExpr}));`);
+                break;
+              }
+
+              // --- GAME LOOP & INPUT ---
+              case 'game_loop': {
+                const inner = [];
+                emitJsChain(cur.getInputTargetBlock('DO'), indentLevel + 1, inner);
+                targetArr.push(`${pad}function gameLoop(time) {`);
+                if (helpers.needsDeltaTime) {
+                  targetArr.push(`${pad}  __dt = __lastTime ? Math.min(0.05, (time - __lastTime) / 1000) : 0.016;`);
+                  targetArr.push(`${pad}  __lastTime = time;`);
+                }
+                if (inner.length) {
+                  targetArr.push(...inner);
+                } else {
+                  targetArr.push(`${pad}  // Update and draw game frame`);
+                }
+                targetArr.push(`${pad}  requestAnimationFrame(gameLoop);`);
+                targetArr.push(`${pad}}`);
+                targetArr.push(`${pad}requestAnimationFrame(gameLoop);`);
+                break;
+              }
+              case 'game_interval': {
+                const ms = evalValue(cur.getInputTargetBlock('MS'), '1000');
+                const inner = [];
+                emitJsChain(cur.getInputTargetBlock('DO'), indentLevel + 1, inner);
+                targetArr.push(`${pad}setInterval(() => {`);
+                targetArr.push(...inner);
+                targetArr.push(`${pad}}, Math.max(16, Number(${ms})));`);
+                break;
+              }
+              case 'game_timeout': {
+                const ms = evalValue(cur.getInputTargetBlock('MS'), '500');
+                const inner = [];
+                emitJsChain(cur.getInputTargetBlock('DO'), indentLevel + 1, inner);
+                targetArr.push(`${pad}setTimeout(() => {`);
+                targetArr.push(...inner);
+                targetArr.push(`${pad}}, Math.max(0, Number(${ms})));`);
+                break;
+              }
+              case 'game_on_key': {
+                const ev = cur.getFieldValue('EVENT') === 'keyup' ? 'keyup' : 'keydown';
+                const targetKey = cur.getFieldValue('KEY');
+                const inner = [];
+                emitJsChain(cur.getInputTargetBlock('DO'), indentLevel + 2, inner);
+                targetArr.push(`${pad}window.addEventListener("${ev}", (e) => {`);
+                if (targetKey === '*') {
+                  targetArr.push(...inner.map(l => l.replace(/^  /, '')));
+                } else {
+                  targetArr.push(`${pad}  if (e.key === ${JSON.stringify(targetKey)}) {`);
+                  targetArr.push(...inner);
+                  targetArr.push(`${pad}  }`);
+                }
+                targetArr.push(`${pad}});`);
+                break;
+              }
+              case 'game_pointer_event': {
+                helpers.needsPointer = true;
+                const cid = JSON.stringify(String(cur.getFieldValue('ID') ?? 'game-canvas'));
+                const ev = ['pointerdown', 'pointermove', 'pointerup'].includes(cur.getFieldValue('EVENT'))
+                  ? cur.getFieldValue('EVENT')
+                  : 'pointerdown';
+                const inner = [];
+                emitJsChain(cur.getInputTargetBlock('DO'), indentLevel + 1, inner);
+                targetArr.push(`${pad}document.getElementById(${cid})?.addEventListener("${ev}", (e) => {`);
+                targetArr.push(`${pad}  const rect = e.currentTarget.getBoundingClientRect();`);
+                targetArr.push(`${pad}  __pointerX = (e.clientX - rect.left) * (e.currentTarget.width / rect.width);`);
+                targetArr.push(`${pad}  __pointerY = (e.clientY - rect.top) * (e.currentTarget.height / rect.height);`);
+                targetArr.push(...inner);
+                targetArr.push(`${pad}});`);
+                break;
+              }
+
+              // --- CANVAS & DRAWING ---
+              case 'canvas_init': {
+                helpers.hasExplicitCanvasInit = true;
+                const cid = String(cur.getFieldValue('ID') ?? 'game-canvas').trim();
+                helpers.canvasId = cid;
+                targetArr.push(`${pad}const canvas = document.getElementById(${JSON.stringify(cid)});`);
+                targetArr.push(`${pad}const ctx = canvas ? canvas.getContext("2d") : null;`);
+                break;
+              }
+              case 'canvas_clear': {
+                helpers.needsCanvasCtx = true;
+                targetArr.push(`${pad}if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);`);
+                break;
+              }
+              case 'canvas_bg': {
+                helpers.needsCanvasCtx = true;
+                const color = JSON.stringify(String(cur.getFieldValue('COLOR') ?? '#0f172a'));
+                targetArr.push(`${pad}if (ctx) { ctx.fillStyle = ${color}; ctx.fillRect(0, 0, canvas.width, canvas.height); }`);
+                break;
+              }
+              case 'canvas_draw_rect': {
+                helpers.needsCanvasCtx = true;
+                const x = evalValue(cur.getInputTargetBlock('X'), '0');
+                const y = evalValue(cur.getInputTargetBlock('Y'), '0');
+                const w = evalValue(cur.getInputTargetBlock('W'), '32');
+                const h = evalValue(cur.getInputTargetBlock('H'), '32');
+                const color = JSON.stringify(String(cur.getFieldValue('COLOR') ?? '#3b82f6'));
+                targetArr.push(`${pad}if (ctx) { ctx.fillStyle = ${color}; ctx.fillRect(${x}, ${y}, ${w}, ${h}); }`);
+                break;
+              }
+              case 'canvas_draw_circle': {
+                helpers.needsCanvasCtx = true;
+                const x = evalValue(cur.getInputTargetBlock('X'), '50');
+                const y = evalValue(cur.getInputTargetBlock('Y'), '50');
+                const r = evalValue(cur.getInputTargetBlock('R'), '16');
+                const color = JSON.stringify(String(cur.getFieldValue('COLOR') ?? '#f59e0b'));
+                targetArr.push(`${pad}if (ctx) {`);
+                targetArr.push(`${pad}  ctx.beginPath();`);
+                targetArr.push(`${pad}  ctx.arc(${x}, ${y}, ${r}, 0, Math.PI * 2);`);
+                targetArr.push(`${pad}  ctx.fillStyle = ${color};`);
+                targetArr.push(`${pad}  ctx.fill();`);
+                targetArr.push(`${pad}}`);
+                break;
+              }
+              case 'canvas_draw_text': {
+                helpers.needsCanvasCtx = true;
+                const txt = evalValue(cur.getInputTargetBlock('TEXT'), '""');
+                const x = evalValue(cur.getInputTargetBlock('X'), '16');
+                const y = evalValue(cur.getInputTargetBlock('Y'), '28');
+                const size = Number(cur.getFieldValue('SIZE') ?? 18);
+                const color = JSON.stringify(String(cur.getFieldValue('COLOR') ?? '#f8fafc'));
+                targetArr.push(`${pad}if (ctx) {`);
+                targetArr.push(`${pad}  ctx.font = "bold ${size}px system-ui, sans-serif";`);
+                targetArr.push(`${pad}  ctx.fillStyle = ${color};`);
+                targetArr.push(`${pad}  ctx.fillText(String(${txt}), ${x}, ${y});`);
+                targetArr.push(`${pad}}`);
+                break;
+              }
+              case 'canvas_draw_line': {
+                helpers.needsCanvasCtx = true;
+                const x1 = evalValue(cur.getInputTargetBlock('X1'), '0');
+                const y1 = evalValue(cur.getInputTargetBlock('Y1'), '0');
+                const x2 = evalValue(cur.getInputTargetBlock('X2'), '100');
+                const y2 = evalValue(cur.getInputTargetBlock('Y2'), '100');
+                const lw = Number(cur.getFieldValue('WIDTH') ?? 3);
+                const color = JSON.stringify(String(cur.getFieldValue('COLOR') ?? '#22d3ee'));
+                targetArr.push(`${pad}if (ctx) {`);
+                targetArr.push(`${pad}  ctx.beginPath();`);
+                targetArr.push(`${pad}  ctx.moveTo(${x1}, ${y1});`);
+                targetArr.push(`${pad}  ctx.lineTo(${x2}, ${y2});`);
+                targetArr.push(`${pad}  ctx.lineWidth = ${lw};`);
+                targetArr.push(`${pad}  ctx.strokeStyle = ${color};`);
+                targetArr.push(`${pad}  ctx.stroke();`);
+                targetArr.push(`${pad}}`);
+                break;
+              }
+
+              // --- SPRITES, PHYSICS & SFX ---
+              case 'sprite_create': {
+                const name = sanitizeIdentifier(cur.getFieldValue('NAME'), 'player');
+                const x = evalValue(cur.getInputTargetBlock('X'), '140');
+                const y = evalValue(cur.getInputTargetBlock('Y'), '120');
+                const w = evalValue(cur.getInputTargetBlock('W'), '32');
+                const h = evalValue(cur.getInputTargetBlock('H'), '32');
+                const vx = evalValue(cur.getInputTargetBlock('VX'), '0');
+                const vy = evalValue(cur.getInputTargetBlock('VY'), '0');
+                const color = JSON.stringify(String(cur.getFieldValue('COLOR') ?? '#3b82f6'));
+                const objLiteral = `{ x: Number(${x}), y: Number(${y}), w: Number(${w}), h: Number(${h}), vx: Number(${vx}), vy: Number(${vy}), color: ${color} }`;
+                if (!declaredVars.has(name)) {
+                  declaredVars.add(name);
+                  targetArr.push(`${pad}let ${name} = ${objLiteral};`);
+                } else {
+                  targetArr.push(`${pad}${name} = ${objLiteral};`);
+                }
+                break;
+              }
+              case 'sprite_draw': {
+                helpers.needsCanvasCtx = true;
+                const name = sanitizeIdentifier(cur.getFieldValue('NAME'), 'player');
+                const shape = cur.getFieldValue('SHAPE') === 'circle' ? 'circle' : 'rect';
+                if (shape === 'circle') {
+                  targetArr.push(`${pad}if (ctx && ${name}) {`);
+                  targetArr.push(`${pad}  ctx.beginPath();`);
+                  targetArr.push(`${pad}  ctx.arc(${name}.x + ${name}.w / 2, ${name}.y + ${name}.h / 2, Math.min(${name}.w, ${name}.h) / 2, 0, Math.PI * 2);`);
+                  targetArr.push(`${pad}  ctx.fillStyle = ${name}.color;`);
+                  targetArr.push(`${pad}  ctx.fill();`);
+                  targetArr.push(`${pad}}`);
+                } else {
+                  targetArr.push(`${pad}if (ctx && ${name}) {`);
+                  targetArr.push(`${pad}  ctx.fillStyle = ${name}.color;`);
+                  targetArr.push(`${pad}  ctx.fillRect(${name}.x, ${name}.y, ${name}.w, ${name}.h);`);
+                  targetArr.push(`${pad}}`);
+                }
+                break;
+              }
+              case 'sprite_move': {
+                const name = sanitizeIdentifier(cur.getFieldValue('NAME'), 'player');
+                targetArr.push(`${pad}${name}.x += ${name}.vx;`);
+                targetArr.push(`${pad}${name}.y += ${name}.vy;`);
+                break;
+              }
+              case 'sprite_bounce_edges': {
+                helpers.needsCanvasCtx = true;
+                const name = sanitizeIdentifier(cur.getFieldValue('NAME'), 'ball');
+                targetArr.push(`${pad}if (canvas && ${name}) {`);
+                targetArr.push(`${pad}  if (${name}.x <= 0 || ${name}.x + ${name}.w >= canvas.width) {`);
+                targetArr.push(`${pad}    ${name}.vx *= -1;`);
+                targetArr.push(`${pad}    ${name}.x = Math.max(0, Math.min(canvas.width - ${name}.w, ${name}.x));`);
+                targetArr.push(`${pad}  }`);
+                targetArr.push(`${pad}  if (${name}.y <= 0 || ${name}.y + ${name}.h >= canvas.height) {`);
+                targetArr.push(`${pad}    ${name}.vy *= -1;`);
+                targetArr.push(`${pad}    ${name}.y = Math.max(0, Math.min(canvas.height - ${name}.h, ${name}.y));`);
+                targetArr.push(`${pad}  }`);
+                targetArr.push(`${pad}}`);
+                break;
+              }
+              case 'sprite_clamp_edges': {
+                helpers.needsCanvasCtx = true;
+                const name = sanitizeIdentifier(cur.getFieldValue('NAME'), 'player');
+                targetArr.push(`${pad}if (canvas && ${name}) {`);
+                targetArr.push(`${pad}  ${name}.x = Math.max(0, Math.min(canvas.width - ${name}.w, ${name}.x));`);
+                targetArr.push(`${pad}  ${name}.y = Math.max(0, Math.min(canvas.height - ${name}.h, ${name}.y));`);
+                targetArr.push(`${pad}}`);
+                break;
+              }
+              case 'sprite_prop_set': {
+                const name = sanitizeIdentifier(cur.getFieldValue('NAME'), 'player');
+                const allowed = ['x', 'y', 'vx', 'vy', 'w', 'h', 'color'];
+                const prop = allowed.includes(cur.getFieldValue('PROP')) ? cur.getFieldValue('PROP') : 'x';
+                const valExpr = evalValue(cur.getInputTargetBlock('VALUE'), '0');
+                const rhs = prop === 'color' ? `String(${valExpr})` : `Number(${valExpr})`;
+                targetArr.push(`${pad}if (${name}) ${name}.${prop} = ${rhs};`);
+                break;
+              }
+              case 'game_play_tone': {
+                helpers.needsTone = true;
+                const preset = JSON.stringify(String(cur.getFieldValue('PRESET') ?? 'coin'));
+                targetArr.push(`${pad}__playTone(${preset});`);
+                break;
+              }
             }
             cur = cur.getNextBlock();
           }
@@ -1832,10 +3005,71 @@
             emitHtmlChain(top, 2);
           } else if (top.type.startsWith('css_')) {
             emitCssChain(top);
-          } else if (top.type.startsWith('js_')) {
+          } else if (
+            top.type.startsWith('js_') ||
+            top.type.startsWith('game_') ||
+            top.type.startsWith('canvas_') ||
+            top.type.startsWith('sprite_')
+          ) {
             emitJsChain(top, 0, jsLines);
           }
         }
+
+        const prelude = [];
+        if (helpers.needsCanvasCtx && !helpers.hasExplicitCanvasInit) {
+          const cid = JSON.stringify(helpers.canvasId || 'game-canvas');
+          prelude.push(
+            `const canvas = document.getElementById(${cid}) || document.querySelector("canvas");`,
+            `const ctx = canvas ? canvas.getContext("2d") : null;`
+          );
+        }
+        if (helpers.needsKeys) {
+          prelude.push(
+            `const __keys = {};`,
+            `window.addEventListener("keydown", (e) => { __keys[e.key] = true; });`,
+            `window.addEventListener("keyup", (e) => { __keys[e.key] = false; });`
+          );
+        }
+        if (helpers.needsPointer) {
+          prelude.push(`let __pointerX = 0, __pointerY = 0;`);
+        }
+        if (helpers.needsDeltaTime) {
+          prelude.push(`let __lastTime = 0, __dt = 0.016;`);
+        }
+        if (helpers.needsCollision) {
+          prelude.push(
+            `function __spritesCollide(a, b) {`,
+            `  return Boolean(a && b && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y);`,
+            `}`
+          );
+        }
+        if (helpers.needsTone) {
+          prelude.push(
+            `let __audioCtx = null;`,
+            `function __playTone(preset) {`,
+            `  try {`,
+            `    const Ctx = window.AudioContext || window.webkitAudioContext;`,
+            `    if (!Ctx) return;`,
+            `    if (!__audioCtx) __audioCtx = new Ctx();`,
+            `    if (__audioCtx.state === "suspended") __audioCtx.resume();`,
+            `    const osc = __audioCtx.createOscillator();`,
+            `    const gain = __audioCtx.createGain();`,
+            `    const now = __audioCtx.currentTime;`,
+            `    const map = { coin: [880, 1320, 0.14, "sine"], jump: [260, 560, 0.16, "square"], hit: [180, 90, 0.12, "sawtooth"], powerup: [440, 880, 0.25, "triangle"], gameover: [300, 110, 0.4, "sawtooth"] };`,
+            `    const [f1, f2, dur, type] = map[preset] || map.coin;`,
+            `    osc.type = type;`,
+            `    osc.frequency.setValueAtTime(f1, now);`,
+            `    osc.frequency.exponentialRampToValueAtTime(f2, now + dur);`,
+            `    gain.gain.setValueAtTime(0.14, now);`,
+            `    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);`,
+            `    osc.connect(gain); gain.connect(__audioCtx.destination);`,
+            `    osc.start(now); osc.stop(now + dur);`,
+            `  } catch (_) {}`,
+            `}`
+          );
+        }
+
+        const combinedJs = [...prelude, ...(prelude.length && jsLines.length ? [''] : []), ...jsLines];
 
         const html = [
           '<!DOCTYPE html>',
@@ -1865,6 +3099,11 @@
           '  min-height: 100vh;',
           '}',
           '',
+          'canvas {',
+          '  display: block;',
+          '  touch-action: none;',
+          '}',
+          '',
           'button {',
           '  cursor: pointer;',
           '  border: none;',
@@ -1887,9 +3126,9 @@
         }
 
         const css = cssBlocksOut.join('\n');
-        const js = jsLines.length
-          ? jsLines.join('\n')
-          : '// Drag JavaScript Logic & Event blocks to add interactivity\n';
+        const js = combinedJs.length
+          ? combinedJs.join('\n')
+          : '// Drag JavaScript or Game blocks to add interactivity\n';
 
         return { html, css, js, bodyHtml: bodyLines.join('\n'), title: pageTitle };
       }
@@ -1987,7 +3226,7 @@
           .replace(/(&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&])*?&#39;)/g, '<span class="tok-string">$1</span>')
           .replace(/\b(let|const|var|if|else|for|while|function|return|true|false|null|undefined|try|catch)\b/g, '<span class="tok-keyword">$1</span>')
           .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-number">$1</span>')
-          .replace(/\b(document|window|console|Number|String|Math)\b/g, '<span class="tok-func">$1</span>');
+          .replace(/\b(document|window|console|Number|String|Math|Boolean|localStorage|requestAnimationFrame|setInterval|setTimeout|canvas|ctx)\b/g, '<span class="tok-func">$1</span>');
       }
 
       function renderCodeInspector() {
@@ -2287,6 +3526,450 @@
                                   fields: { ID: 'counter-display' },
                                   inputs: {
                                     TEXT: { block: { type: 'js_text_val', fields: { TEXT: 'Count: 0' } } }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        };
+      }
+
+      function getCoinCatcherTemplate() {
+        return {
+          blocks: {
+            languageVersion: 0,
+            blocks: [
+              {
+                type: 'html_page_container',
+                x: 24,
+                y: 24,
+                fields: { TITLE: 'Coin Catcher Arcade' },
+                inputs: {
+                  CHILDREN: {
+                    block: {
+                      type: 'html_div',
+                      fields: { ID: 'game-wrap', CLASS: 'game-wrap' },
+                      inputs: {
+                        CHILDREN: {
+                          block: {
+                            type: 'html_span',
+                            fields: { TEXT: 'Score: 0', ID: 'score-hud', CLASS: 'hud' },
+                            next: {
+                              block: {
+                                type: 'html_canvas',
+                                fields: { ID: 'game-canvas', WIDTH: 300, HEIGHT: 220 },
+                                next: {
+                                  block: {
+                                    type: 'html_paragraph',
+                                    fields: { TEXT: 'Tap or drag on canvas, or use Arrow keys!', ID: 'hint' }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                type: 'css_bg_color',
+                x: 360,
+                y: 24,
+                fields: { SELECTOR: 'body', COLOR: '#090d1a' },
+                next: {
+                  block: {
+                    type: 'css_text_color',
+                    fields: { SELECTOR: 'body', COLOR: '#f8fafc' },
+                    next: {
+                      block: {
+                        type: 'css_flex_center',
+                        fields: { SELECTOR: 'body', DIR: 'column', GAP: '10px' },
+                        next: {
+                          block: {
+                            type: 'css_flex_center',
+                            fields: { SELECTOR: '#game-wrap', DIR: 'column', GAP: '10px' },
+                            next: {
+                              block: {
+                                type: 'css_border',
+                                fields: { SELECTOR: '#game-canvas', BORDER: '2px solid #3b82f6' },
+                                next: {
+                                  block: {
+                                    type: 'css_border_radius',
+                                    fields: { SELECTOR: '#game-canvas', RADIUS: '12px' },
+                                    next: {
+                                      block: {
+                                        type: 'css_font_size',
+                                        fields: { SELECTOR: '#score-hud', SIZE: '20px' },
+                                        next: {
+                                          block: {
+                                            type: 'css_text_color',
+                                            fields: { SELECTOR: '#score-hud', COLOR: '#fbbf24' }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                type: 'js_var_set',
+                x: 24,
+                y: 280,
+                fields: { VAR: 'score' },
+                inputs: { VALUE: { block: { type: 'js_number_val', fields: { NUM: 0 } } } },
+                next: {
+                  block: {
+                    type: 'sprite_create',
+                    fields: { NAME: 'player', COLOR: '#3b82f6' },
+                    inputs: {
+                      X: { block: { type: 'js_number_val', fields: { NUM: 134 } } },
+                      Y: { block: { type: 'js_number_val', fields: { NUM: 94 } } },
+                      W: { block: { type: 'js_number_val', fields: { NUM: 32 } } },
+                      H: { block: { type: 'js_number_val', fields: { NUM: 32 } } },
+                      VX: { block: { type: 'js_number_val', fields: { NUM: 0 } } },
+                      VY: { block: { type: 'js_number_val', fields: { NUM: 0 } } }
+                    },
+                    next: {
+                      block: {
+                        type: 'sprite_create',
+                        fields: { NAME: 'coin', COLOR: '#f59e0b' },
+                        inputs: {
+                          X: { block: { type: 'js_number_val', fields: { NUM: 60 } } },
+                          Y: { block: { type: 'js_number_val', fields: { NUM: 60 } } },
+                          W: { block: { type: 'js_number_val', fields: { NUM: 20 } } },
+                          H: { block: { type: 'js_number_val', fields: { NUM: 20 } } },
+                          VX: { block: { type: 'js_number_val', fields: { NUM: 0 } } },
+                          VY: { block: { type: 'js_number_val', fields: { NUM: 0 } } }
+                        },
+                        next: {
+                          block: {
+                            type: 'game_pointer_event',
+                            fields: { ID: 'game-canvas', EVENT: 'pointermove' },
+                            inputs: {
+                              DO: {
+                                block: {
+                                  type: 'sprite_prop_set',
+                                  fields: { NAME: 'player', PROP: 'x' },
+                                  inputs: { VALUE: { block: { type: 'game_pointer_coord', fields: { AXIS: 'x' } } } },
+                                  next: {
+                                    block: {
+                                      type: 'sprite_prop_set',
+                                      fields: { NAME: 'player', PROP: 'y' },
+                                      inputs: { VALUE: { block: { type: 'game_pointer_coord', fields: { AXIS: 'y' } } } }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            next: {
+                              block: {
+                                type: 'game_loop',
+                                inputs: {
+                                  DO: {
+                                    block: {
+                                      type: 'js_if_else',
+                                      inputs: {
+                                        COND: { block: { type: 'game_key_down', fields: { KEY: 'ArrowLeft' } } },
+                                        DO: { block: { type: 'sprite_prop_set', fields: { NAME: 'player', PROP: 'x' }, inputs: { VALUE: { block: { type: 'js_math_op', fields: { OP: '-' }, inputs: { A: { block: { type: 'sprite_prop_get', fields: { NAME: 'player', PROP: 'x' } } }, B: { block: { type: 'js_number_val', fields: { NUM: 4 } } } } } } } } }
+                                      },
+                                      next: {
+                                        block: {
+                                          type: 'js_if_else',
+                                          inputs: {
+                                            COND: { block: { type: 'game_key_down', fields: { KEY: 'ArrowRight' } } },
+                                            DO: { block: { type: 'sprite_prop_set', fields: { NAME: 'player', PROP: 'x' }, inputs: { VALUE: { block: { type: 'js_math_op', fields: { OP: '+' }, inputs: { A: { block: { type: 'sprite_prop_get', fields: { NAME: 'player', PROP: 'x' } } }, B: { block: { type: 'js_number_val', fields: { NUM: 4 } } } } } } } } }
+                                          },
+                                          next: {
+                                            block: {
+                                              type: 'js_if_else',
+                                              inputs: {
+                                                COND: { block: { type: 'game_key_down', fields: { KEY: 'ArrowUp' } } },
+                                                DO: { block: { type: 'sprite_prop_set', fields: { NAME: 'player', PROP: 'y' }, inputs: { VALUE: { block: { type: 'js_math_op', fields: { OP: '-' }, inputs: { A: { block: { type: 'sprite_prop_get', fields: { NAME: 'player', PROP: 'y' } } }, B: { block: { type: 'js_number_val', fields: { NUM: 4 } } } } } } } } }
+                                              },
+                                              next: {
+                                                block: {
+                                                  type: 'js_if_else',
+                                                  inputs: {
+                                                    COND: { block: { type: 'game_key_down', fields: { KEY: 'ArrowDown' } } },
+                                                    DO: { block: { type: 'sprite_prop_set', fields: { NAME: 'player', PROP: 'y' }, inputs: { VALUE: { block: { type: 'js_math_op', fields: { OP: '+' }, inputs: { A: { block: { type: 'sprite_prop_get', fields: { NAME: 'player', PROP: 'y' } } }, B: { block: { type: 'js_number_val', fields: { NUM: 4 } } } } } } } } }
+                                                  },
+                                                  next: {
+                                                    block: {
+                                                      type: 'sprite_clamp_edges',
+                                                      fields: { NAME: 'player' },
+                                                      next: {
+                                                        block: {
+                                                          type: 'js_if_else',
+                                                          inputs: {
+                                                            COND: { block: { type: 'sprite_collides', fields: { A: 'player', B: 'coin' } } },
+                                                            DO: {
+                                                              block: {
+                                                                type: 'js_var_change',
+                                                                fields: { VAR: 'score', DELTA: 1 },
+                                                                next: {
+                                                                  block: {
+                                                                    type: 'game_play_tone',
+                                                                    fields: { PRESET: 'coin' },
+                                                                    next: {
+                                                                      block: {
+                                                                        type: 'js_change_text',
+                                                                        fields: { ID: 'score-hud' },
+                                                                        inputs: { TEXT: { block: { type: 'js_text_join', inputs: { A: { block: { type: 'js_text_val', fields: { TEXT: 'Score: ' } } }, B: { block: { type: 'js_var_get', fields: { VAR: 'score' } } } } } } },
+                                                                        next: {
+                                                                          block: {
+                                                                            type: 'sprite_prop_set',
+                                                                            fields: { NAME: 'coin', PROP: 'x' },
+                                                                            inputs: { VALUE: { block: { type: 'js_random_int', inputs: { MIN: { block: { type: 'js_number_val', fields: { NUM: 10 } } }, MAX: { block: { type: 'js_number_val', fields: { NUM: 270 } } } } } } },
+                                                                            next: {
+                                                                              block: {
+                                                                                type: 'sprite_prop_set',
+                                                                                fields: { NAME: 'coin', PROP: 'y' },
+                                                                                inputs: { VALUE: { block: { type: 'js_random_int', inputs: { MIN: { block: { type: 'js_number_val', fields: { NUM: 10 } } }, MAX: { block: { type: 'js_number_val', fields: { NUM: 190 } } } } } } }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          },
+                                                          next: {
+                                                            block: {
+                                                              type: 'canvas_bg',
+                                                              fields: { COLOR: '#11182c' },
+                                                              next: {
+                                                                block: {
+                                                                  type: 'sprite_draw',
+                                                                  fields: { NAME: 'coin', SHAPE: 'circle' },
+                                                                  next: {
+                                                                    block: {
+                                                                      type: 'sprite_draw',
+                                                                      fields: { NAME: 'player', SHAPE: 'rect' }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        };
+      }
+
+      function getPaddleBounceTemplate() {
+        return {
+          blocks: {
+            languageVersion: 0,
+            blocks: [
+              {
+                type: 'html_page_container',
+                x: 24,
+                y: 24,
+                fields: { TITLE: 'Paddle Bounce' },
+                inputs: {
+                  CHILDREN: {
+                    block: {
+                      type: 'html_span',
+                      fields: { TEXT: 'Bounces: 0', ID: 'bounces', CLASS: 'hud' },
+                      next: {
+                        block: {
+                          type: 'html_canvas',
+                          fields: { ID: 'game-canvas', WIDTH: 300, HEIGHT: 220 }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                type: 'css_bg_color',
+                x: 340,
+                y: 24,
+                fields: { SELECTOR: 'body', COLOR: '#0b1020' },
+                next: {
+                  block: {
+                    type: 'css_text_color',
+                    fields: { SELECTOR: 'body', COLOR: '#f8fafc' },
+                    next: {
+                      block: {
+                        type: 'css_flex_center',
+                        fields: { SELECTOR: 'body', DIR: 'column', GAP: '10px' },
+                        next: {
+                          block: {
+                            type: 'css_border',
+                            fields: { SELECTOR: '#game-canvas', BORDER: '2px solid #8b5cf6' },
+                            next: {
+                              block: {
+                                type: 'css_border_radius',
+                                fields: { SELECTOR: '#game-canvas', RADIUS: '12px' }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                type: 'js_var_set',
+                x: 24,
+                y: 240,
+                fields: { VAR: 'bounces' },
+                inputs: { VALUE: { block: { type: 'js_number_val', fields: { NUM: 0 } } } },
+                next: {
+                  block: {
+                    type: 'sprite_create',
+                    fields: { NAME: 'paddle', COLOR: '#3b82f6' },
+                    inputs: {
+                      X: { block: { type: 'js_number_val', fields: { NUM: 110 } } },
+                      Y: { block: { type: 'js_number_val', fields: { NUM: 196 } } },
+                      W: { block: { type: 'js_number_val', fields: { NUM: 80 } } },
+                      H: { block: { type: 'js_number_val', fields: { NUM: 12 } } },
+                      VX: { block: { type: 'js_number_val', fields: { NUM: 0 } } },
+                      VY: { block: { type: 'js_number_val', fields: { NUM: 0 } } }
+                    },
+                    next: {
+                      block: {
+                        type: 'sprite_create',
+                        fields: { NAME: 'ball', COLOR: '#f43f5e' },
+                        inputs: {
+                          X: { block: { type: 'js_number_val', fields: { NUM: 140 } } },
+                          Y: { block: { type: 'js_number_val', fields: { NUM: 40 } } },
+                          W: { block: { type: 'js_number_val', fields: { NUM: 16 } } },
+                          H: { block: { type: 'js_number_val', fields: { NUM: 16 } } },
+                          VX: { block: { type: 'js_number_val', fields: { NUM: 3 } } },
+                          VY: { block: { type: 'js_number_val', fields: { NUM: 3 } } }
+                        },
+                        next: {
+                          block: {
+                            type: 'game_pointer_event',
+                            fields: { ID: 'game-canvas', EVENT: 'pointermove' },
+                            inputs: {
+                              DO: {
+                                block: {
+                                  type: 'sprite_prop_set',
+                                  fields: { NAME: 'paddle', PROP: 'x' },
+                                  inputs: { VALUE: { block: { type: 'js_math_op', fields: { OP: '-' }, inputs: { A: { block: { type: 'game_pointer_coord', fields: { AXIS: 'x' } } }, B: { block: { type: 'js_number_val', fields: { NUM: 40 } } } } } } }
+                                }
+                              }
+                            },
+                            next: {
+                              block: {
+                                type: 'game_loop',
+                                inputs: {
+                                  DO: {
+                                    block: {
+                                      type: 'sprite_move',
+                                      fields: { NAME: 'ball' },
+                                      next: {
+                                        block: {
+                                          type: 'sprite_bounce_edges',
+                                          fields: { NAME: 'ball' },
+                                          next: {
+                                            block: {
+                                              type: 'sprite_clamp_edges',
+                                              fields: { NAME: 'paddle' },
+                                              next: {
+                                                block: {
+                                                  type: 'js_if_else',
+                                                  inputs: {
+                                                    COND: { block: { type: 'sprite_collides', fields: { A: 'ball', B: 'paddle' } } },
+                                                    DO: {
+                                                      block: {
+                                                        type: 'sprite_prop_set',
+                                                        fields: { NAME: 'ball', PROP: 'vy' },
+                                                        inputs: { VALUE: { block: { type: 'js_number_val', fields: { NUM: -3.5 } } } },
+                                                        next: {
+                                                          block: {
+                                                            type: 'js_var_change',
+                                                            fields: { VAR: 'bounces', DELTA: 1 },
+                                                            next: {
+                                                              block: {
+                                                                type: 'game_play_tone',
+                                                                fields: { PRESET: 'hit' },
+                                                                next: {
+                                                                  block: {
+                                                                    type: 'js_change_text',
+                                                                    fields: { ID: 'bounces' },
+                                                                    inputs: { TEXT: { block: { type: 'js_text_join', inputs: { A: { block: { type: 'js_text_val', fields: { TEXT: 'Bounces: ' } } }, B: { block: { type: 'js_var_get', fields: { VAR: 'bounces' } } } } } } }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  next: {
+                                                    block: {
+                                                      type: 'canvas_bg',
+                                                      fields: { COLOR: '#11182c' },
+                                                      next: {
+                                                        block: {
+                                                          type: 'sprite_draw',
+                                                          fields: { NAME: 'paddle', SHAPE: 'rect' },
+                                                          next: {
+                                                            block: {
+                                                              type: 'sprite_draw',
+                                                              fields: { NAME: 'ball', SHAPE: 'circle' }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
                                   }
                                 }
                               }
@@ -2604,11 +4287,24 @@
         document.getElementById('btnZoomIn').addEventListener('click', () => state.workspace.zoomCenter(1));
         document.getElementById('btnZoomOut').addEventListener('click', () => state.workspace.zoomCenter(-1));
         document.getElementById('btnZoomReset').addEventListener('click', () => state.workspace.zoomToFit());
-        document.getElementById('btnResetStarter').addEventListener('click', () => {
-          el.projectNameInput.value = 'Hello World Counter';
-          Blockly.serialization.workspaces.load(getStarterWorkspaceState(), state.workspace);
+        document.getElementById('templateSelect').addEventListener('change', (e) => {
+          const val = e.target.value;
+          if (!val) return;
+          if (val === 'counter') {
+            el.projectNameInput.value = 'Hello World Counter';
+            Blockly.serialization.workspaces.load(getStarterWorkspaceState(), state.workspace);
+            showToast('Loaded Starter: Hello World Counter', 'info');
+          } else if (val === 'coin') {
+            el.projectNameInput.value = 'Coin Catcher Arcade';
+            Blockly.serialization.workspaces.load(getCoinCatcherTemplate(), state.workspace);
+            showToast('Loaded Game: Coin Catcher Arcade', 'success');
+          } else if (val === 'bounce') {
+            el.projectNameInput.value = 'Paddle Bounce';
+            Blockly.serialization.workspaces.load(getPaddleBounceTemplate(), state.workspace);
+            showToast('Loaded Game: Paddle Bounce', 'success');
+          }
+          e.target.value = '';
           updateFromWorkspace();
-          showToast('Restored Hello World Interactive Counter', 'info');
         });
 
         document.getElementById('btnRunPreview').addEventListener('click', () => {

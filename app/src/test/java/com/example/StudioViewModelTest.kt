@@ -53,8 +53,16 @@ class StudioViewModelTest {
     assertTrue(html.contains("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart"))
     assertTrue(html.contains("Hello World Counter"))
     assertTrue(html.contains("html_page_container"))
+    assertTrue(html.contains("html_canvas"))
     assertTrue(html.contains("css_flex_center"))
     assertTrue(html.contains("js_on_click"))
+    assertTrue(html.contains("game_loop"))
+    assertTrue(html.contains("canvas_draw_rect"))
+    assertTrue(html.contains("sprite_create"))
+    assertTrue(html.contains("sprite_collides"))
+    assertTrue(html.contains("game_play_tone"))
+    assertTrue(html.contains("getCoinCatcherTemplate"))
+    assertTrue(html.contains("getPaddleBounceTemplate"))
   }
 
   @Test
