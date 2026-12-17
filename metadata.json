@@ -1,0 +1,6 @@
+{
+  "name": "BlockForge",
+  "description": "Visual block-based web studio that transpiles Scratch-like blocks into HTML, CSS, and JavaScript with live preview, local/ZIP export, and Google Drive backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

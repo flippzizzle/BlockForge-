@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">BlockForge</string>
+    <string name="studio_loading_title">Preparing BlockForge Studio</string>
+    <string name="studio_loading_subtitle">Loading visual blocks &amp; transpiler…</string>
+    <string name="studio_error_title">Unable to load Blockly CDN</string>
+    <string name="studio_retry">Retry</string>
+    <string name="cd_load_json">Load Project JSON</string>
+    <string name="cd_export_studio">Export Single-File Web Studio</string>
+    <string name="cd_reload_studio">Reload Studio</string>
+    <string name="cd_close_auth">Close sign-in window</string>
+</resources>

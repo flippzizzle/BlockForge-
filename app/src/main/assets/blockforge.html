@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BlockForge — Visual Web App Studio</title>
+
+  <!-- Google Blockly & JSZip via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google Identity Services via CDN -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    :root {
+      --bg-app: #0b1020;
+      --bg-surface: #11182c;
+      --bg-elevated: #18223d;
+      --bg-hover: #212e52;
+      --border: #263354;
+      --border-strong: #364773;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-amber: #f59e0b;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top Toolbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .project-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      min-width: 130px;
+      max-width: 240px;
+      flex: 1;
+      transition: border-color 0.15s ease;
+    }
+
+    .project-name-wrap:focus-within {
+      border-color: var(--accent-blue);
+    }
+
+    .project-name-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .autosave-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: #2563eb;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      border-color: #1d4ed8;
+    }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .btn-success:hover {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-drive {
+      background: rgba(139, 92, 246, 0.16);
+      border-color: rgba(139, 92, 246, 0.45);
+      color: #c4b5fd;
+    }
+
+    .btn-drive:hover {
+      background: rgba(139, 92, 246, 0.26);
+    }
+
+    .btn-icon {
+      width: 34px;
+      padding: 0;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Mobile View Switcher (hidden on desktop) */
+    .mobile-tabs {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-tab-btn {
+      flex: 1;
+      height: 32px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* Main Split Workspace */
+    .workspace-main {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pane-editor {
+      flex: 1.25;
+      min-width: 280px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: #0d1326;
+    }
+
+    .editor-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(17, 24, 44, 0.9);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .editor-subbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .editor-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    #blocklyDiv {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+    }
+
+    /* Resizer */
+    .resizer-v {
+      width: 5px;
+      background: var(--border);
+      cursor: col-resize;
+      transition: background 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .resizer-v:hover, .resizer-v.dragging {
+      background: var(--accent-blue);
+    }
+
+    /* Right Pane: Preview + Code */
+    .pane-right {
+      flex: 1;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .preview-section {
+      flex: 1.05;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      min-height: 38px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .preview-frame-wrap {
+      flex: 1;
+      position: relative;
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    #previewFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    /* Console Output Bar */
+    .console-bar {
+      max-height: 108px;
+      min-height: 30px;
+      background: #090d1a;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .console-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(38, 51, 84, 0.5);
+      user-select: none;
+    }
+
+    .console-logs {
+      overflow-y: auto;
+      padding: 4px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .console-line {
+      display: flex;
+      gap: 6px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .console-line.log { color: #cbd5e1; }
+    .console-line.warn { color: #fbbf24; }
+    .console-line.error { color: #f87171; }
+    .console-line.empty { color: var(--text-muted); font-style: italic; }
+
+    /* Code Inspector */
+    .code-section {
+      flex: 0.95;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      background: #0a0f1d;
+      overflow: hidden;
+    }
+
+    .code-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .code-tab {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-tab:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    .code-tab.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .tab-badge {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+    }
+
+    .code-viewer-wrap {
+      flex: 1;
+      overflow: auto;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      tab-size: 2;
+      color: #e2e8f0;
+    }
+
+    .code-viewer-wrap pre {
+      margin: 0;
+      white-space: pre;
+      font-family: inherit;
+    }
+
+    /* Syntax Highlight Tokens */
+    .tok-comment { color: #64748b; font-style: italic; }
+    .tok-tag { color: #60a5fa; }
+    .tok-attr { color: #a78bfa; }
+    .tok-string { color: #34d399; }
+    .tok-keyword { color: #f472b6; font-weight: 600; }
+    .tok-number { color: #fbbf24; }
+    .tok-selector { color: #c084fc; font-weight: 600; }
+    .tok-prop { color: #7dd3fc; }
+    .tok-func { color: #fbbf24; }
+    .tok-punc { color: #94a3b8; }
+
+    /* Modal (Google Drive Backup) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h2 {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-input {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .info-box {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #bfdbfe;
+    }
+
+    .info-box code {
+      font-family: var(--font-mono);
+      background: rgba(15, 23, 42, 0.65);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #93c5fd;
+    }
+
+    .drive-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .drive-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .drive-files-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .drive-file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+    }
+
+    .drive-file-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .drive-file-name {
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .drive-file-date {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      animation: toastIn 0.2s ease;
+      max-width: 320px;
+    }
+
+    .toast.success { border-left-color: var(--accent-green); }
+    .toast.error { border-left-color: var(--accent-red); }
+    .toast.warn { border-left-color: var(--accent-amber); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Blockly Dark Theme Tweaks */
+    .blocklyToolboxDiv {
+      background-color: #11182c !important;
+      border-right: 1px solid var(--border) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .blocklyTreeRow {
+      height: 36px !important;
+      line-height: 36px !important;
+      margin: 4px 6px !important;
+      border-radius: 8px !important;
+      padding-right: 12px !important;
+    }
+
+    .blocklyTreeLabel {
+      font-family: var(--font-sans) !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+    }
+
+    .blocklyFlyoutBackground {
+      fill: #151e36 !important;
+      fill-opacity: 0.96 !important;
+    }
+
+    .blocklyScrollbarHandle {
+      fill: #334155 !important;
+      fill-opacity: 0.7 !important;
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 860px) {
+      .mobile-tabs {
+        display: flex;
+      }
+
+      .resizer-v {
+        display: none;
+      }
+
+      .workspace-main {
+        flex-direction: column;
+      }
+
+      .pane-editor, .pane-right {
+        min-width: 0;
+        width: 100%;
+        flex: 1;
+      }
+
+      .workspace-main[data-mobile-view="blocks"] .pane-right {
+        display: none;
+      }
+
+      .workspace-main[data-mobile-view="preview"] .pane-editor,
+      .workspace-main[data-mobile-view="preview"] .code-section {
+        display: none;
+      }
+
+      .workspace-main[data-mobile-view="code"] .pane-editor,
+      .workspace-main[data-mobile-view="code"] .preview-section {
+        display: none;
+      }
+
+      .workspace-main[data-mobile-view="split"] .pane-editor {
+        flex: 1.1;
+      }
+      .workspace-main[data-mobile-view="split"] .pane-right {
+        flex: 0.9;
+      }
+      .workspace-main[data-mobile-view="split"] .code-section {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Toolbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-badge">&lt;/&gt;</div>
+          <span>BlockForge</span>
+        </div>
+        <div class="project-name-wrap" title="Project Name">
+          <input
+            id="projectNameInput"
+            class="project-name-input"
+            type="text"
+            value="Hello World Counter"
+            aria-label="Project Name"
+            placeholder="Project name..."
+          />
+        </div>
+        <span id="autoSaveBadge" class="autosave-pill" title="Auto-saved to browser storage">
+          <span class="autosave-dot"></span>
+          <span id="autoSaveText">Saved</span>
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnUndo" class="btn btn-icon" title="Undo" aria-label="Undo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        </button>
+        <button id="btnRedo" class="btn btn-icon" title="Redo" aria-label="Redo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+        </button>
+        <button id="btnExportHtml" class="btn btn-primary" title="Export Standalone HTML">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export HTML</span>
+        </button>
+        <button id="btnSaveJson" class="btn" title="Download Project Backup (.json)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Save .json</span>
+        </button>
+        <button id="btnLoadJson" class="btn" title="Load Project (.json)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Load .json</span>
+        </button>
+        <input id="fileInputJson" type="file" accept=".json,application/json" style="display:none" />
+        <button id="btnDownloadZip" class="btn btn-success" title="Download Source ZIP">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M10 8v2"/><path d="M10 14v2"/><path d="M14 4v2"/><path d="M14 10v2"/><path d="M4 22h16a2 2 0 0 0 2-2V7.5L16.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2z"/></svg>
+          <span>Source ZIP</span>
+        </button>
+        <button id="btnDriveModal" class="btn btn-drive" title="Google Drive Backup & Restore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          <span>Google Drive</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Mode Switcher -->
+    <nav class="mobile-tabs" aria-label="Workspace View">
+      <button class="mobile-tab-btn active" data-view="blocks">Blocks</button>
+      <button class="mobile-tab-btn" data-view="preview">Preview</button>
+      <button class="mobile-tab-btn" data-view="code">Code</button>
+      <button class="mobile-tab-btn" data-view="split">Split</button>
+    </nav>
+
+    <!-- Main Split Workspace -->
+    <main id="workspaceMain" class="workspace-main" data-mobile-view="blocks">
+      <!-- Left/Center: Blockly Editor -->
+      <section class="pane-editor" aria-label="Visual Block Editor">
+        <div class="editor-subbar">
+          <div class="editor-subbar-left">
+            <span class="cat-legend"><span class="cat-dot" style="background:#3b82f6"></span>HTML</span>
+            <span class="cat-legend"><span class="cat-dot" style="background:#8b5cf6"></span>CSS</span>
+            <span class="cat-legend"><span class="cat-dot" style="background:#f59e0b"></span>JavaScript</span>
+          </div>
+          <div class="editor-controls">
+            <button id="btnZoomOut" class="mini-btn" title="Zoom Out">-</button>
+            <button id="btnZoomReset" class="mini-btn" title="Center Workspace">Fit</button>
+            <button id="btnZoomIn" class="mini-btn" title="Zoom In">+</button>
+            <button id="btnResetStarter" class="mini-btn" title="Restore Hello World Counter">Starter</button>
+          </div>
+        </div>
+        <div id="blocklyDiv"></div>
+      </section>
+
+      <div id="paneResizer" class="resizer-v" role="separator" aria-orientation="vertical"></div>
+
+      <!-- Right: Live Preview (Top) + Code Inspector (Bottom) -->
+      <section class="pane-right">
+        <div class="preview-section">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="live-dot"></span>
+              <span>Live Preview</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="btnRunPreview" class="btn btn-success" style="height:28px;padding:0 10px;font-size:11.5px;">
+                <svg viewBox="0 0 24 24" fill="currentColor" style="width:12px;height:12px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Run</span>
+              </button>
+            </div>
+          </div>
+          <div class="preview-frame-wrap">
+            <iframe
+              id="previewFrame"
+              title="Live Web App Preview"
+              sandbox="allow-scripts allow-modals"
+            ></iframe>
+          </div>
+          <div class="console-bar">
+            <div class="console-header">
+              <span>Console &amp; Errors</span>
+              <button id="btnClearConsole" class="mini-btn" style="height:20px;font-size:10px;padding:0 6px;">Clear</button>
+            </div>
+            <div id="consoleLogs" class="console-logs">
+              <div class="console-line empty">Ready. Console output and runtime errors appear here.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-section">
+          <div class="panel-header">
+            <div class="code-tabs" role="tablist">
+              <button class="code-tab active" data-tab="html" role="tab" aria-selected="true">
+                <span class="tab-badge" style="background:#3b82f6"></span>index.html
+              </button>
+              <button class="code-tab" data-tab="css" role="tab" aria-selected="false">
+                <span class="tab-badge" style="background:#8b5cf6"></span>style.css
+              </button>
+              <button class="code-tab" data-tab="js" role="tab" aria-selected="false">
+                <span class="tab-badge" style="background:#f59e0b"></span>script.js
+              </button>
+            </div>
+            <button id="btnCopyCode" class="mini-btn">Copy</button>
+          </div>
+          <div class="code-viewer-wrap">
+            <pre id="codeOutput"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Google Drive Backup Modal -->
+  <div id="driveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="driveModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="driveModalTitle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2" style="width:18px;height:18px;"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          Google Drive Backup
+        </h2>
+        <button id="btnCloseDriveModal" class="btn btn-icon" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="driveClientIdInput">OAuth 2.0 Web Client ID (saved locally)</label>
+          <input
+            id="driveClientIdInput"
+            class="field-input"
+            type="text"
+            placeholder="1234567890-abcdefg.apps.googleusercontent.com"
+          />
+        </div>
+
+        <div class="info-box">
+          Uses scope <code>https://www.googleapis.com/auth/drive.file</code> via Google Identity Services.
+          Add <code id="currentOriginText"></code> to Authorized JavaScript Origins in your Google Cloud OAuth client.
+        </div>
+
+        <div class="drive-status-row">
+          <div>
+            <div style="font-weight:700;font-size:12.5px;" id="driveConnLabel">Not connected</div>
+            <div style="font-size:11px;color:var(--text-muted);" id="driveConnSub">Enter your Web Client ID and sign in.</div>
+          </div>
+          <button id="btnConnectDrive" class="btn btn-drive">Connect Google Drive</button>
+        </div>
+
+        <div class="drive-actions-row">
+          <button id="btnSaveToDrive" class="btn btn-primary" style="flex:1;" disabled>
+            Save to Drive (.json + .html)
+          </button>
+          <button id="btnOpenFromDrive" class="btn" style="flex:1;" disabled>
+            Open from Drive
+          </button>
+        </div>
+
+        <div id="driveFilesWrap" class="field-group" style="display:none;">
+          <div class="field-label">Saved BlockForge Projects in Drive</div>
+          <div id="driveFilesList" class="drive-files-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Blockly Toolbox Definition -->
+  <xml id="toolbox" style="display:none">
+    <category name="HTML Elements" colour="#3B82F6">
+      <block type="html_page_container"></block>
+      <block type="html_heading"></block>
+      <block type="html_paragraph"></block>
+      <block type="html_button"></block>
+      <block type="html_input"></block>
+      <block type="html_image"></block>
+      <block type="html_div"></block>
+      <block type="html_link"></block>
+    </category>
+    <category name="CSS Styling" colour="#8B5CF6">
+      <block type="css_bg_color"></block>
+      <block type="css_text_color"></block>
+      <block type="css_font_size"></block>
+      <block type="css_spacing"></block>
+      <block type="css_flex_center"></block>
+      <block type="css_border_radius"></block>
+      <block type="css_size"></block>
+      <block type="css_custom_class"></block>
+    </category>
+    <category name="JS Logic &amp; Events" colour="#F59E0B">
+      <block type="js_on_click"></block>
+      <block type="js_change_text">
+        <value name="TEXT">
+          <shadow type="js_text_val">
+            <field name="TEXT">Updated!</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="js_toggle_class"></block>
+      <block type="js_alert_log">
+        <value name="MSG">
+          <shadow type="js_text_val">
+            <field name="TEXT">Hello from BlockForge!</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="js_var_set">
+        <value name="VALUE">
+          <shadow type="js_number_val">
+            <field name="NUM">0</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="js_var_change"></block>
+      <block type="js_if_else"></block>
+      <block type="js_repeat_loop">
+        <value name="TIMES">
+          <shadow type="js_number_val">
+            <field name="NUM">3</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="js_var_get"></block>
+      <block type="js_get_input_val"></block>
+      <block type="js_text_val"></block>
+      <block type="js_number_val"></block>
+      <block type="js_text_join"></block>
+      <block type="js_math_op"></block>
+      <block type="js_compare"></block>
+    </category>
+  </xml>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY_WORKSPACE = 'blockforge_workspace_v1';
+      const STORAGE_KEY_PROJECT = 'blockforge_project_name_v1';
+      const STORAGE_KEY_CLIENT_ID = 'blockforge_gdrive_client_id_v1';
+
+      const state = {
+        workspace: null,
+        activeCodeTab: 'html',
+        generated: { html: '', css: '', js: '' },
+        driveToken: null,
+        tokenClient: null,
+        autoSaveTimer: null,
+        previewTimer: null
+      };
+
+      const el = {
+        projectNameInput: document.getElementById('projectNameInput'),
+        autoSaveText: document.getElementById('autoSaveText'),
+        workspaceMain: document.getElementById('workspaceMain'),
+        blocklyDiv: document.getElementById('blocklyDiv'),
+        previewFrame: document.getElementById('previewFrame'),
+        consoleLogs: document.getElementById('consoleLogs'),
+        codeOutput: document.getElementById('codeOutput'),
+        toastContainer: document.getElementById('toastContainer'),
+        fileInputJson: document.getElementById('fileInputJson'),
+        driveModal: document.getElementById('driveModal'),
+        driveClientIdInput: document.getElementById('driveClientIdInput'),
+        currentOriginText: document.getElementById('currentOriginText'),
+        driveConnLabel: document.getElementById('driveConnLabel'),
+        driveConnSub: document.getElementById('driveConnSub'),
+        btnSaveToDrive: document.getElementById('btnSaveToDrive'),
+        btnOpenFromDrive: document.getElementById('btnOpenFromDrive'),
+        driveFilesWrap: document.getElementById('driveFilesWrap'),
+        driveFilesList: document.getElementById('driveFilesList')
+      };
+
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      function slugify(name) {
+        return (name || 'blockforge-app')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'blockforge-app';
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeCssValue(val) {
+        return String(val ?? '').replace(/[{};<>]/g, '').trim();
+      }
+
+      function sanitizeCssSelector(sel) {
+        const cleaned = String(sel ?? '').replace(/[{};<>]/g, '').trim();
+        return cleaned || 'body';
+      }
+
+      function sanitizeIdentifier(name, fallback = 'item') {
+        const cleaned = String(name ?? '').replace(/[^a-zA-Z0-9_$]/g, '_');
+        if (!cleaned || /^[0-9]/.test(cleaned)) return fallback + '_' + cleaned;
+        return cleaned;
+      }
+
+      function sanitizeUrl(url) {
+        const trimmed = String(url ?? '').trim();
+        if (!trimmed) return '#';
+        if (/^(https?:\/\/|data:image\/|\/|#)/i.test(trimmed)) return trimmed;
+        if (!/^[a-z]+:/i.test(trimmed)) return trimmed;
+        return '#';
+      }
+
+      function defineCustomBlocks() {
+        const BLUE = 215;
+        const PURPLE = 265;
+        const AMBER = 38;
+
+        Blockly.common.defineBlocksWithJsonArray([
+          // --- HTML ELEMENTS (Blue) ---
+          {
+            type: 'html_page_container',
+            message0: 'Page Container title %1',
+            args0: [{ type: 'field_input', name: 'TITLE', text: 'My BlockForge App' }],
+            message1: 'Elements %1',
+            args1: [{ type: 'input_statement', name: 'CHILDREN' }],
+            colour: BLUE,
+            tooltip: 'Root HTML page wrapper with document title and body elements.'
+          },
+          {
+            type: 'html_heading',
+            message0: 'Heading %1 text %2 id %3',
+            args0: [
+              { type: 'field_dropdown', name: 'TAG', options: [['H1', 'h1'], ['H2', 'h2']] },
+              { type: 'field_input', name: 'TEXT', text: 'Hello, World!' },
+              { type: 'field_input', name: 'ID', text: 'title' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Creates an H1 or H2 heading element.'
+          },
+          {
+            type: 'html_paragraph',
+            message0: 'Paragraph text %1 id %2',
+            args0: [
+              { type: 'field_input', name: 'TEXT', text: 'Welcome to my web app.' },
+              { type: 'field_input', name: 'ID', text: 'subtitle' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Creates a paragraph (<p>) element.'
+          },
+          {
+            type: 'html_button',
+            message0: 'Button text %1 id %2',
+            args0: [
+              { type: 'field_input', name: 'TEXT', text: 'Click Me' },
+              { type: 'field_input', name: 'ID', text: 'my-btn' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Creates a clickable button with an ID.'
+          },
+          {
+            type: 'html_input',
+            message0: 'Input %1 placeholder %2 id %3',
+            args0: [
+              {
+                type: 'field_dropdown',
+                name: 'TYPE',
+                options: [['text', 'text'], ['number', 'number'], ['email', 'email'], ['password', 'password']]
+              },
+              { type: 'field_input', name: 'PLACEHOLDER', text: 'Type here...' },
+              { type: 'field_input', name: 'ID', text: 'user-input' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Creates an HTML input box.'
+          },
+          {
+            type: 'html_image',
+            message0: 'Image url %1 alt %2 id %3',
+            args0: [
+              { type: 'field_input', name: 'SRC', text: 'https://picsum.photos/320/180' },
+              { type: 'field_input', name: 'ALT', text: 'Sample image' },
+              { type: 'field_input', name: 'ID', text: 'hero-img' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Creates an <img> element.'
+          },
+          {
+            type: 'html_div',
+            message0: 'Div Box id %1 class %2',
+            args0: [
+              { type: 'field_input', name: 'ID', text: 'box' },
+              { type: 'field_input', name: 'CLASS', text: 'card' }
+            ],
+            message1: 'Inside %1',
+            args1: [{ type: 'input_statement', name: 'CHILDREN' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Creates a container <div> that holds nested elements.'
+          },
+          {
+            type: 'html_link',
+            message0: 'Link text %1 url %2 id %3',
+            args0: [
+              { type: 'field_input', name: 'TEXT', text: 'Learn More' },
+              { type: 'field_input', name: 'HREF', text: 'https://example.com' },
+              { type: 'field_input', name: 'ID', text: 'nav-link' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: BLUE,
+            tooltip: 'Creates an anchor link (<a>).'
+          },
+
+          // --- CSS STYLING (Purple) ---
+          {
+            type: 'css_bg_color',
+            message0: 'Set Background target %1 color %2',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: 'body' },
+              { type: 'field_colour', name: 'COLOR', colour: '#0f172a' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Sets background-color for a CSS selector (#id, .class, or tag).'
+          },
+          {
+            type: 'css_text_color',
+            message0: 'Set Text Color target %1 color %2',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: 'body' },
+              { type: 'field_colour', name: 'COLOR', colour: '#f8fafc' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Sets text color for a CSS selector.'
+          },
+          {
+            type: 'css_font_size',
+            message0: 'Set Font Size target %1 size %2',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: '#title' },
+              { type: 'field_input', name: 'SIZE', text: '28px' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Sets font-size (e.g. 24px or 1.5rem).'
+          },
+          {
+            type: 'css_spacing',
+            message0: 'Set %1 target %2 value %3',
+            args0: [
+              { type: 'field_dropdown', name: 'PROP', options: [['Padding', 'padding'], ['Margin', 'margin']] },
+              { type: 'field_input', name: 'SELECTOR', text: '#card' },
+              { type: 'field_input', name: 'VALUE', text: '24px' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Sets padding or margin on an element.'
+          },
+          {
+            type: 'css_flex_center',
+            message0: 'Flexbox Center target %1 dir %2 gap %3',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: 'body' },
+              { type: 'field_dropdown', name: 'DIR', options: [['column', 'column'], ['row', 'row']] },
+              { type: 'field_input', name: 'GAP', text: '14px' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Centers child elements using display: flex.'
+          },
+          {
+            type: 'css_border_radius',
+            message0: 'Border Radius target %1 radius %2',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: '#card' },
+              { type: 'field_input', name: 'RADIUS', text: '16px' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Rounds corners with border-radius.'
+          },
+          {
+            type: 'css_size',
+            message0: 'Width / Height target %1 w %2 h %3',
+            args0: [
+              { type: 'field_input', name: 'SELECTOR', text: '#card' },
+              { type: 'field_input', name: 'WIDTH', text: '320px' },
+              { type: 'field_input', name: 'HEIGHT', text: 'auto' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Sets width and height CSS properties.'
+          },
+          {
+            type: 'css_custom_class',
+            message0: 'CSS Class .%1 bg %2 text %3',
+            args0: [
+              { type: 'field_input', name: 'CLASS_NAME', text: 'highlight' },
+              { type: 'field_colour', name: 'BG', colour: '#f59e0b' },
+              { type: 'field_colour', name: 'COLOR', colour: '#0f172a' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: PURPLE,
+            tooltip: 'Defines a toggleable CSS class rule.'
+          },
+
+          // --- JAVASCRIPT LOGIC & EVENTS (Amber) ---
+          {
+            type: 'js_on_click',
+            message0: 'On Click id %1',
+            args0: [{ type: 'field_input', name: 'ID', text: 'inc-btn' }],
+            message1: 'do %1',
+            args1: [{ type: 'input_statement', name: 'DO' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Runs statements whenever the element with the given ID is clicked.'
+          },
+          {
+            type: 'js_change_text',
+            message0: 'Change Text of id %1 to %2',
+            args0: [
+              { type: 'field_input', name: 'ID', text: 'counter-display' },
+              { type: 'input_value', name: 'TEXT' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Updates textContent of an element by ID.'
+          },
+          {
+            type: 'js_toggle_class',
+            message0: 'Toggle CSS Class id %1 class %2',
+            args0: [
+              { type: 'field_input', name: 'ID', text: 'card' },
+              { type: 'field_input', name: 'CLASS_NAME', text: 'highlight' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Toggles a CSS class on an element by ID.'
+          },
+          {
+            type: 'js_alert_log',
+            message0: '%1 %2',
+            args0: [
+              { type: 'field_dropdown', name: 'MODE', options: [['Console Log', 'log'], ['Alert Popup', 'alert']] },
+              { type: 'input_value', name: 'MSG' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Logs to console or triggers a browser alert.'
+          },
+          {
+            type: 'js_var_set',
+            message0: 'Set variable %1 = %2',
+            args0: [
+              { type: 'field_input', name: 'VAR', text: 'count' },
+              { type: 'input_value', name: 'VALUE' }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Declares or sets a JavaScript variable.'
+          },
+          {
+            type: 'js_var_change',
+            message0: 'Change variable %1 by %2',
+            args0: [
+              { type: 'field_input', name: 'VAR', text: 'count' },
+              { type: 'field_number', name: 'DELTA', value: 1 }
+            ],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Adds a number to an existing variable.'
+          },
+          {
+            type: 'js_if_else',
+            message0: 'If %1',
+            args0: [{ type: 'input_value', name: 'COND', check: 'Boolean' }],
+            message1: 'then %1',
+            args1: [{ type: 'input_statement', name: 'DO' }],
+            message2: 'else %1',
+            args2: [{ type: 'input_statement', name: 'ELSE' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Conditional if/else statement.'
+          },
+          {
+            type: 'js_repeat_loop',
+            message0: 'Repeat %1 times',
+            args0: [{ type: 'input_value', name: 'TIMES' }],
+            message1: 'do %1',
+            args1: [{ type: 'input_statement', name: 'DO' }],
+            previousStatement: null,
+            nextStatement: null,
+            colour: AMBER,
+            tooltip: 'Loops a fixed number of times.'
+          },
+          {
+            type: 'js_var_get',
+            message0: 'var %1',
+            args0: [{ type: 'field_input', name: 'VAR', text: 'count' }],
+            output: null,
+            colour: AMBER,
+            tooltip: 'Gets the value of a variable.'
+          },
+          {
+            type: 'js_get_input_val',
+            message0: 'input value of id %1',
+            args0: [{ type: 'field_input', name: 'ID', text: 'user-input' }],
+            output: 'String',
+            colour: AMBER,
+            tooltip: 'Reads .value from an input box.'
+          },
+          {
+            type: 'js_text_val',
+            message0: '"%1"',
+            args0: [{ type: 'field_input', name: 'TEXT', text: 'Hello' }],
+            output: 'String',
+            colour: AMBER,
+            tooltip: 'A text string value.'
+          },
+          {
+            type: 'js_number_val',
+            message0: '%1',
+            args0: [{ type: 'field_number', name: 'NUM', value: 0 }],
+            output: 'Number',
+            colour: AMBER,
+            tooltip: 'A numeric value.'
+          },
+          {
+            type: 'js_text_join',
+            message0: 'join %1 + %2',
+            args0: [
+              { type: 'input_value', name: 'A' },
+              { type: 'input_value', name: 'B' }
+            ],
+            inputsInline: true,
+            output: 'String',
+            colour: AMBER,
+            tooltip: 'Concatenates two values into text.'
+          },
+          {
+            type: 'js_math_op',
+            message0: '%1 %2 %3',
+            args0: [
+              { type: 'input_value', name: 'A' },
+              { type: 'field_dropdown', name: 'OP', options: [['+', '+'], ['-', '-'], ['×', '*'], ['÷', '/']] },
+              { type: 'input_value', name: 'B' }
+            ],
+            inputsInline: true,
+            output: 'Number',
+            colour: AMBER,
+            tooltip: 'Arithmetic operation.'
+          },
+          {
+            type: 'js_compare',
+            message0: '%1 %2 %3',
+            args0: [
+              { type: 'input_value', name: 'A' },
+              {
+                type: 'field_dropdown',
+                name: 'OP',
+                options: [['==', '==='], ['!=', '!=='], ['>', '>'], ['<', '<'], ['>=', '>='], ['<=', '<=']]
+              },
+              { type: 'input_value', name: 'B' }
+            ],
+            inputsInline: true,
+            output: 'Boolean',
+            colour: AMBER,
+            tooltip: 'Compares two values.'
+          }
+        ]);
+      }
+
+      // --- Transpiler: Blockly Workspace -> Clean HTML, CSS, JS ---
+      function transpileWorkspace(workspace) {
+        const topBlocks = workspace.getTopBlocks(true);
+        let pageTitle = el.projectNameInput.value.trim() || 'BlockForge App';
+        const bodyLines = [];
+        const cssRules = new Map();
+        const jsLines = [];
+        const declaredVars = new Set();
+
+        function addCssProp(selector, prop, val) {
+          const sel = sanitizeCssSelector(selector);
+          const cleanVal = sanitizeCssValue(val);
+          if (!cleanVal) return;
+          if (!cssRules.has(sel)) cssRules.set(sel, []);
+          const list = cssRules.get(sel);
+          const existingIdx = list.findIndex(item => item.prop === prop);
+          if (existingIdx >= 0) {
+            list[existingIdx].val = cleanVal;
+          } else {
+            list.push({ prop, val: cleanVal });
+          }
+        }
+
+        function idAttr(rawId) {
+          const cleaned = String(rawId ?? '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+          return cleaned ? ` id="${escapeHtml(cleaned)}"` : '';
+        }
+
+        function emitHtmlChain(block, indentLevel) {
+          const pad = '  '.repeat(indentLevel);
+          let cur = block;
+          while (cur) {
+            switch (cur.type) {
+              case 'html_page_container': {
+                const title = cur.getFieldValue('TITLE');
+                if (title && title.trim()) pageTitle = title.trim();
+                const child = cur.getInputTargetBlock('CHILDREN');
+                if (child) emitHtmlChain(child, indentLevel);
+                break;
+              }
+              case 'html_heading': {
+                const tag = cur.getFieldValue('TAG') === 'h2' ? 'h2' : 'h1';
+                const text = escapeHtml(cur.getFieldValue('TEXT'));
+                const id = idAttr(cur.getFieldValue('ID'));
+                bodyLines.push(`${pad}<${tag}${id}>${text}</${tag}>`);
+                break;
+              }
+              case 'html_paragraph': {
+                const text = escapeHtml(cur.getFieldValue('TEXT'));
+                const id = idAttr(cur.getFieldValue('ID'));
+                bodyLines.push(`${pad}<p${id}>${text}</p>`);
+                break;
+              }
+              case 'html_button': {
+                const text = escapeHtml(cur.getFieldValue('TEXT'));
+                const id = idAttr(cur.getFieldValue('ID'));
+                bodyLines.push(`${pad}<button type="button"${id}>${text}</button>`);
+                break;
+              }
+              case 'html_input': {
+                const type = escapeHtml(cur.getFieldValue('TYPE') || 'text');
+                const ph = escapeHtml(cur.getFieldValue('PLACEHOLDER'));
+                const id = idAttr(cur.getFieldValue('ID'));
+                bodyLines.push(`${pad}<input type="${type}"${id} placeholder="${ph}" />`);
+                break;
+              }
+              case 'html_image': {
+                const src = escapeHtml(sanitizeUrl(cur.getFieldValue('SRC')));
+                const alt = escapeHtml(cur.getFieldValue('ALT'));
+                const id = idAttr(cur.getFieldValue('ID'));
+                bodyLines.push(`${pad}<img${id} src="${src}" alt="${alt}" />`);
+                break;
+              }
+              case 'html_div': {
+                const id = idAttr(cur.getFieldValue('ID'));
+                const clsRaw = String(cur.getFieldValue('CLASS') ?? '').trim();
+                const cls = clsRaw ? ` class="${escapeHtml(clsRaw)}"` : '';
+                const child = cur.getInputTargetBlock('CHILDREN');
+                if (child) {
+                  bodyLines.push(`${pad}<div${id}${cls}>`);
+                  emitHtmlChain(child, indentLevel + 1);
+                  bodyLines.push(`${pad}</div>`);
+                } else {
+                  bodyLines.push(`${pad}<div${id}${cls}></div>`);
+                }
+                break;
+              }
+              case 'html_link': {
+                const text = escapeHtml(cur.getFieldValue('TEXT'));
+                const href = escapeHtml(sanitizeUrl(cur.getFieldValue('HREF')));
+                const id = idAttr(cur.getFieldValue('ID'));
+                bodyLines.push(`${pad}<a${id} href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`);
+                break;
+              }
+            }
+            cur = cur.getNextBlock();
+          }
+        }
+
+        function emitCssChain(block) {
+          let cur = block;
+          while (cur) {
+            switch (cur.type) {
+              case 'css_bg_color':
+                addCssProp(cur.getFieldValue('SELECTOR'), 'background-color', cur.getFieldValue('COLOR'));
+                break;
+              case 'css_text_color':
+                addCssProp(cur.getFieldValue('SELECTOR'), 'color', cur.getFieldValue('COLOR'));
+                break;
+              case 'css_font_size':
+                addCssProp(cur.getFieldValue('SELECTOR'), 'font-size', cur.getFieldValue('SIZE'));
+                break;
+              case 'css_spacing': {
+                const prop = cur.getFieldValue('PROP') === 'margin' ? 'margin' : 'padding';
+                addCssProp(cur.getFieldValue('SELECTOR'), prop, cur.getFieldValue('VALUE'));
+                break;
+              }
+              case 'css_flex_center': {
+                const sel = cur.getFieldValue('SELECTOR');
+                const dir = cur.getFieldValue('DIR') === 'row' ? 'row' : 'column';
+                const gap = cur.getFieldValue('GAP');
+                addCssProp(sel, 'display', 'flex');
+                addCssProp(sel, 'flex-direction', dir);
+                addCssProp(sel, 'align-items', 'center');
+                addCssProp(sel, 'justify-content', 'center');
+                if (gap && gap.trim()) addCssProp(sel, 'gap', gap);
+                break;
+              }
+              case 'css_border_radius':
+                addCssProp(cur.getFieldValue('SELECTOR'), 'border-radius', cur.getFieldValue('RADIUS'));
+                break;
+              case 'css_size': {
+                const sel = cur.getFieldValue('SELECTOR');
+                addCssProp(sel, 'width', cur.getFieldValue('WIDTH'));
+                addCssProp(sel, 'height', cur.getFieldValue('HEIGHT'));
+                break;
+              }
+              case 'css_custom_class': {
+                const clsName = String(cur.getFieldValue('CLASS_NAME') ?? 'highlight').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+                if (clsName) {
+                  addCssProp(`.${clsName}`, 'background-color', `${cur.getFieldValue('BG')} !important`);
+                  addCssProp(`.${clsName}`, 'color', `${cur.getFieldValue('COLOR')} !important`);
+                }
+                break;
+              }
+            }
+            cur = cur.getNextBlock();
+          }
+        }
+
+        function evalValue(block, fallback = '""') {
+          if (!block) return fallback;
+          switch (block.type) {
+            case 'js_text_val':
+              return JSON.stringify(String(block.getFieldValue('TEXT') ?? ''));
+            case 'js_number_val':
+              return String(Number(block.getFieldValue('NUM') ?? 0));
+            case 'js_var_get':
+              return sanitizeIdentifier(block.getFieldValue('VAR'), 'myVar');
+            case 'js_get_input_val': {
+              const id = JSON.stringify(String(block.getFieldValue('ID') ?? ''));
+              return `(document.getElementById(${id})?.value ?? "")`;
+            }
+            case 'js_text_join': {
+              const a = evalValue(block.getInputTargetBlock('A'), '""');
+              const b = evalValue(block.getInputTargetBlock('B'), '""');
+              return `(String(${a}) + String(${b}))`;
+            }
+            case 'js_math_op': {
+              const a = evalValue(block.getInputTargetBlock('A'), '0');
+              const b = evalValue(block.getInputTargetBlock('B'), '0');
+              const op = ['+', '-', '*', '/'].includes(block.getFieldValue('OP')) ? block.getFieldValue('OP') : '+';
+              return `(Number(${a}) ${op} Number(${b}))`;
+            }
+            case 'js_compare': {
+              const a = evalValue(block.getInputTargetBlock('A'), '0');
+              const b = evalValue(block.getInputTargetBlock('B'), '0');
+              const allowed = ['===', '!==', '>', '<', '>=', '<='];
+              const op = allowed.includes(block.getFieldValue('OP')) ? block.getFieldValue('OP') : '===';
+              return `(${a} ${op} ${b})`;
+            }
+            default:
+              return fallback;
+          }
+        }
+
+        function emitJsChain(block, indentLevel, targetArr) {
+          const pad = '  '.repeat(indentLevel);
+          let cur = block;
+          while (cur) {
+            switch (cur.type) {
+              case 'js_var_set': {
+                const varName = sanitizeIdentifier(cur.getFieldValue('VAR'), 'myVar');
+                const valExpr = evalValue(cur.getInputTargetBlock('VALUE'), '0');
+                if (!declaredVars.has(varName)) {
+                  declaredVars.add(varName);
+                  targetArr.push(`${pad}let ${varName} = ${valExpr};`);
+                } else {
+                  targetArr.push(`${pad}${varName} = ${valExpr};`);
+                }
+                break;
+              }
+              case 'js_var_change': {
+                const varName = sanitizeIdentifier(cur.getFieldValue('VAR'), 'myVar');
+                const delta = Number(cur.getFieldValue('DELTA') ?? 1);
+                if (!declaredVars.has(varName)) {
+                  declaredVars.add(varName);
+                  jsLines.unshift(`let ${varName} = 0;`);
+                }
+                targetArr.push(`${pad}${varName} += ${delta};`);
+                break;
+              }
+              case 'js_on_click': {
+                const id = JSON.stringify(String(cur.getFieldValue('ID') ?? ''));
+                const inner = [];
+                emitJsChain(cur.getInputTargetBlock('DO'), indentLevel + 1, inner);
+                targetArr.push(`${pad}document.getElementById(${id})?.addEventListener("click", () => {`);
+                if (inner.length) {
+                  targetArr.push(...inner);
+                } else {
+                  targetArr.push(`${pad}  // Add actions here`);
+                }
+                targetArr.push(`${pad}});`);
+                break;
+              }
+              case 'js_change_text': {
+                const id = JSON.stringify(String(cur.getFieldValue('ID') ?? ''));
+                const textExpr = evalValue(cur.getInputTargetBlock('TEXT'), '""');
+                targetArr.push(`${pad}const el_${sanitizeIdentifier(cur.getFieldValue('ID'), 'node')} = document.getElementById(${id});`);
+                targetArr.push(`${pad}if (el_${sanitizeIdentifier(cur.getFieldValue('ID'), 'node')}) el_${sanitizeIdentifier(cur.getFieldValue('ID'), 'node')}.textContent = ${textExpr};`);
+                break;
+              }
+              case 'js_toggle_class': {
+                const id = JSON.stringify(String(cur.getFieldValue('ID') ?? ''));
+                const cls = JSON.stringify(String(cur.getFieldValue('CLASS_NAME') ?? 'highlight'));
+                targetArr.push(`${pad}document.getElementById(${id})?.classList.toggle(${cls});`);
+                break;
+              }
+              case 'js_alert_log': {
+                const mode = cur.getFieldValue('MODE') === 'alert' ? 'alert' : 'console.log';
+                const msgExpr = evalValue(cur.getInputTargetBlock('MSG'), '""');
+                targetArr.push(`${pad}${mode}(${msgExpr});`);
+                break;
+              }
+              case 'js_if_else': {
+                const cond = evalValue(cur.getInputTargetBlock('COND'), 'false');
+                const doLines = [];
+                const elseLines = [];
+                emitJsChain(cur.getInputTargetBlock('DO'), indentLevel + 1, doLines);
+                emitJsChain(cur.getInputTargetBlock('ELSE'), indentLevel + 1, elseLines);
+                targetArr.push(`${pad}if (${cond}) {`);
+                targetArr.push(...doLines);
+                if (elseLines.length) {
+                  targetArr.push(`${pad}} else {`);
+                  targetArr.push(...elseLines);
+                }
+                targetArr.push(`${pad}}`);
+                break;
+              }
+              case 'js_repeat_loop': {
+                const times = evalValue(cur.getInputTargetBlock('TIMES'), '1');
+                const loopVar = `i${indentLevel}`;
+                const inner = [];
+                emitJsChain(cur.getInputTargetBlock('DO'), indentLevel + 1, inner);
+                targetArr.push(`${pad}for (let ${loopVar} = 0; ${loopVar} < ${times}; ${loopVar}++) {`);
+                targetArr.push(...inner);
+                targetArr.push(`${pad}}`);
+                break;
+              }
+            }
+            cur = cur.getNextBlock();
+          }
+        }
+
+        for (const top of topBlocks) {
+          if (top.type.startsWith('html_')) {
+            emitHtmlChain(top, 2);
+          } else if (top.type.startsWith('css_')) {
+            emitCssChain(top);
+          } else if (top.type.startsWith('js_')) {
+            emitJsChain(top, 0, jsLines);
+          }
+        }
+
+        const html = [
+          '<!DOCTYPE html>',
+          '<html lang="en">',
+          '<head>',
+          '  <meta charset="UTF-8" />',
+          '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+          `  <title>${escapeHtml(pageTitle)}</title>`,
+          '  <link rel="stylesheet" href="style.css" />',
+          '</head>',
+          '<body>',
+          bodyLines.length ? bodyLines.join('\n') : '  <!-- Drag HTML Element blocks here -->',
+          '  <script src="script.js"><\/script>',
+          '</body>',
+          '</html>'
+        ].join('\n');
+
+        const cssBlocksOut = [
+          '* {',
+          '  box-sizing: border-box;',
+          '  margin: 0;',
+          '  padding: 0;',
+          '}',
+          '',
+          'body {',
+          '  font-family: system-ui, -apple-system, sans-serif;',
+          '  min-height: 100vh;',
+          '}',
+          '',
+          'button {',
+          '  cursor: pointer;',
+          '  border: none;',
+          '  font-weight: 600;',
+          '  transition: transform 0.1s ease, opacity 0.15s ease;',
+          '}',
+          '',
+          'button:active {',
+          '  transform: scale(0.97);',
+          '}'
+        ];
+
+        for (const [selector, props] of cssRules.entries()) {
+          cssBlocksOut.push('');
+          cssBlocksOut.push(`${selector} {`);
+          for (const { prop, val } of props) {
+            cssBlocksOut.push(`  ${prop}: ${val};`);
+          }
+          cssBlocksOut.push('}');
+        }
+
+        const css = cssBlocksOut.join('\n');
+        const js = jsLines.length
+          ? jsLines.join('\n')
+          : '// Drag JavaScript Logic & Event blocks to add interactivity\n';
+
+        return { html, css, js, bodyHtml: bodyLines.join('\n'), title: pageTitle };
+      }
+
+      function buildStandaloneHtml(gen) {
+        return [
+          '<!DOCTYPE html>',
+          '<html lang="en">',
+          '<head>',
+          '  <meta charset="UTF-8" />',
+          '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+          `  <title>${escapeHtml(gen.title)}</title>`,
+          '  <style>',
+          gen.css,
+          '  </style>',
+          '</head>',
+          '<body>',
+          gen.bodyHtml || '',
+          '  <script>',
+          gen.js.replace(/<\/script>/gi, '<\\/script>'),
+          '  <\/script>',
+          '</body>',
+          '</html>'
+        ].join('\n');
+      }
+
+      function buildPreviewHtml(gen) {
+        const consoleBridge = `<script>
+(function(){
+  function send(level, args){
+    try {
+      window.parent.postMessage({
+        source: 'blockforge-preview',
+        level: level,
+        text: Array.from(args).map(function(a){
+          if (typeof a === 'object') { try { return JSON.stringify(a); } catch(e){ return String(a); } }
+          return String(a);
+        }).join(' ')
+      }, '*');
+    } catch(e) {}
+  }
+  var origLog = console.log, origWarn = console.warn, origErr = console.error;
+  console.log = function(){ send('log', arguments); origLog.apply(console, arguments); };
+  console.warn = function(){ send('warn', arguments); origWarn.apply(console, arguments); };
+  console.error = function(){ send('error', arguments); origErr.apply(console, arguments); };
+  window.onerror = function(msg, src, line){
+    send('error', ['Runtime Error (line ' + line + '): ' + msg]);
+  };
+})();
+<\/script>`;
+
+        return [
+          '<!DOCTYPE html>',
+          '<html lang="en">',
+          '<head>',
+          '  <meta charset="UTF-8" />',
+          '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+          `  <title>${escapeHtml(gen.title)}</title>`,
+          consoleBridge,
+          '  <style>',
+          gen.css,
+          '  </style>',
+          '</head>',
+          '<body>',
+          gen.bodyHtml || '<p style="padding:24px;color:#64748b;font-family:sans-serif;">Add HTML blocks to preview your app.</p>',
+          '  <script>',
+          'try {\n' + gen.js.replace(/<\/script>/gi, '<\\/script>') + '\n} catch (err) { console.error(err.message || err); }',
+          '  <\/script>',
+          '</body>',
+          '</html>'
+        ].join('\n');
+      }
+
+      // --- Syntax Highlighter ---
+      function highlightCode(code, lang) {
+        const esc = escapeHtml(code);
+        if (lang === 'html') {
+          return esc
+            .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="tok-comment">$1</span>')
+            .replace(/(&lt;\/?)([a-zA-Z0-9-]+)([\s\S]*?)(\/?&gt;)/g, function (_, open, tag, attrs, close) {
+              const styledAttrs = attrs.replace(/([a-zA-Z-:]+)(=)(&quot;.*?&quot;)/g,
+                '<span class="tok-attr">$1</span><span class="tok-punc">$2</span><span class="tok-string">$3</span>');
+              return `<span class="tok-punc">${open}</span><span class="tok-tag">${tag}</span>${styledAttrs}<span class="tok-punc">${close}</span>`;
+            });
+        }
+        if (lang === 'css') {
+          return esc
+            .replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="tok-comment">$1</span>')
+            .replace(/^([^{}\n]+)(\{)/gm, '<span class="tok-selector">$1</span><span class="tok-punc">$2</span>')
+            .replace(/([a-z-]+)(:)([^;\n]+)(;)/gi, '<span class="tok-prop">$1</span><span class="tok-punc">$2</span><span class="tok-string">$3</span><span class="tok-punc">$4</span>');
+        }
+        // JS
+        return esc
+          .replace(/(\/\/[^\n]*)/g, '<span class="tok-comment">$1</span>')
+          .replace(/(&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&])*?&#39;)/g, '<span class="tok-string">$1</span>')
+          .replace(/\b(let|const|var|if|else|for|while|function|return|true|false|null|undefined|try|catch)\b/g, '<span class="tok-keyword">$1</span>')
+          .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-number">$1</span>')
+          .replace(/\b(document|window|console|Number|String|Math)\b/g, '<span class="tok-func">$1</span>');
+      }
+
+      function renderCodeInspector() {
+        const map = { html: state.generated.html, css: state.generated.css, js: state.generated.js };
+        const code = map[state.activeCodeTab] || '';
+        el.codeOutput.innerHTML = highlightCode(code, state.activeCodeTab);
+      }
+
+      function appendConsole(level, text) {
+        const emptyNode = el.consoleLogs.querySelector('.empty');
+        if (emptyNode) emptyNode.remove();
+        const line = document.createElement('div');
+        line.className = `console-line ${level}`;
+        const badge = level === 'error' ? '[ERR]' : level === 'warn' ? '[WRN]' : '[LOG]';
+        line.textContent = `${badge} ${text}`;
+        el.consoleLogs.appendChild(line);
+        el.consoleLogs.scrollTop = el.consoleLogs.scrollHeight;
+      }
+
+      function clearConsole() {
+        el.consoleLogs.innerHTML = '<div class="console-line empty">Console cleared.</div>';
+      }
+
+      function runPreview() {
+        clearConsole();
+        el.previewFrame.srcdoc = buildPreviewHtml(state.generated);
+      }
+
+      function updateFromWorkspace() {
+        if (!state.workspace) return;
+        state.generated = transpileWorkspace(state.workspace);
+        renderCodeInspector();
+
+        clearTimeout(state.previewTimer);
+        state.previewTimer = setTimeout(() => {
+          el.previewFrame.srcdoc = buildPreviewHtml(state.generated);
+        }, 180);
+
+        clearTimeout(state.autoSaveTimer);
+        el.autoSaveText.textContent = 'Saving...';
+        state.autoSaveTimer = setTimeout(() => {
+          saveToLocalStorage();
+        }, 350);
+      }
+
+      function saveToLocalStorage() {
+        try {
+          const payload = {
+            version: 1,
+            projectName: el.projectNameInput.value.trim() || 'Hello World Counter',
+            updatedAt: new Date().toISOString(),
+            workspace: Blockly.serialization.workspaces.save(state.workspace)
+          };
+          localStorage.setItem(STORAGE_KEY_WORKSPACE, JSON.stringify(payload));
+          localStorage.setItem(STORAGE_KEY_PROJECT, payload.projectName);
+          el.autoSaveText.textContent = 'Saved';
+          if (window.AndroidBridge && window.AndroidBridge.onProjectUpdated) {
+            window.AndroidBridge.onProjectUpdated(payload.projectName);
+          }
+        } catch (err) {
+          console.error('Auto-save failed', err);
+        }
+      }
+
+      // --- Pre-loaded Starter Workspace: Hello World Interactive Counter ---
+      function getStarterWorkspaceState() {
+        return {
+          blocks: {
+            languageVersion: 0,
+            blocks: [
+              {
+                type: 'html_page_container',
+                x: 24,
+                y: 24,
+                fields: { TITLE: 'Hello World Counter' },
+                inputs: {
+                  CHILDREN: {
+                    block: {
+                      type: 'html_div',
+                      fields: { ID: 'card', CLASS: 'card' },
+                      inputs: {
+                        CHILDREN: {
+                          block: {
+                            type: 'html_heading',
+                            fields: { TAG: 'h1', TEXT: 'Hello, World!', ID: 'title' },
+                            next: {
+                              block: {
+                                type: 'html_paragraph',
+                                fields: { TEXT: 'Count: 0', ID: 'counter-display' },
+                                next: {
+                                  block: {
+                                    type: 'html_button',
+                                    fields: { TEXT: '+ Increment', ID: 'inc-btn' },
+                                    next: {
+                                      block: {
+                                        type: 'html_button',
+                                        fields: { TEXT: 'Reset', ID: 'reset-btn' }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                type: 'css_bg_color',
+                x: 360,
+                y: 24,
+                fields: { SELECTOR: 'body', COLOR: '#0f172a' },
+                next: {
+                  block: {
+                    type: 'css_text_color',
+                    fields: { SELECTOR: 'body', COLOR: '#f8fafc' },
+                    next: {
+                      block: {
+                        type: 'css_flex_center',
+                        fields: { SELECTOR: 'body', DIR: 'column', GAP: '16px' },
+                        next: {
+                          block: {
+                            type: 'css_bg_color',
+                            fields: { SELECTOR: '#card', COLOR: '#1e293b' },
+                            next: {
+                              block: {
+                                type: 'css_spacing',
+                                fields: { PROP: 'padding', SELECTOR: '#card', VALUE: '28px 36px' },
+                                next: {
+                                  block: {
+                                    type: 'css_border_radius',
+                                    fields: { SELECTOR: '#card', RADIUS: '16px' },
+                                    next: {
+                                      block: {
+                                        type: 'css_flex_center',
+                                        fields: { SELECTOR: '#card', DIR: 'column', GAP: '12px' },
+                                        next: {
+                                          block: {
+                                            type: 'css_bg_color',
+                                            fields: { SELECTOR: '#inc-btn', COLOR: '#3b82f6' },
+                                            next: {
+                                              block: {
+                                                type: 'css_text_color',
+                                                fields: { SELECTOR: '#inc-btn', COLOR: '#ffffff' },
+                                                next: {
+                                                  block: {
+                                                    type: 'css_spacing',
+                                                    fields: { PROP: 'padding', SELECTOR: '#inc-btn', VALUE: '12px 24px' },
+                                                    next: {
+                                                      block: {
+                                                        type: 'css_border_radius',
+                                                        fields: { SELECTOR: '#inc-btn', RADIUS: '10px' },
+                                                        next: {
+                                                          block: {
+                                                            type: 'css_font_size',
+                                                            fields: { SELECTOR: '#inc-btn', SIZE: '15px' },
+                                                            next: {
+                                                              block: {
+                                                                type: 'css_bg_color',
+                                                                fields: { SELECTOR: '#reset-btn', COLOR: '#334155' },
+                                                                next: {
+                                                                  block: {
+                                                                    type: 'css_text_color',
+                                                                    fields: { SELECTOR: '#reset-btn', COLOR: '#e2e8f0' },
+                                                                    next: {
+                                                                      block: {
+                                                                        type: 'css_spacing',
+                                                                        fields: { PROP: 'padding', SELECTOR: '#reset-btn', VALUE: '8px 18px' },
+                                                                        next: {
+                                                                          block: {
+                                                                            type: 'css_border_radius',
+                                                                            fields: { SELECTOR: '#reset-btn', RADIUS: '8px' },
+                                                                            next: {
+                                                                              block: {
+                                                                                type: 'css_custom_class',
+                                                                                fields: { CLASS_NAME: 'highlight', BG: '#f59e0b', COLOR: '#0f172a' }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                type: 'js_var_set',
+                x: 24,
+                y: 300,
+                fields: { VAR: 'count' },
+                inputs: {
+                  VALUE: { block: { type: 'js_number_val', fields: { NUM: 0 } } }
+                },
+                next: {
+                  block: {
+                    type: 'js_on_click',
+                    fields: { ID: 'inc-btn' },
+                    inputs: {
+                      DO: {
+                        block: {
+                          type: 'js_var_change',
+                          fields: { VAR: 'count', DELTA: 1 },
+                          next: {
+                            block: {
+                              type: 'js_change_text',
+                              fields: { ID: 'counter-display' },
+                              inputs: {
+                                TEXT: {
+                                  block: {
+                                    type: 'js_text_join',
+                                    inputs: {
+                                      A: { block: { type: 'js_text_val', fields: { TEXT: 'Count: ' } } },
+                                      B: { block: { type: 'js_var_get', fields: { VAR: 'count' } } }
+                                    }
+                                  }
+                                }
+                              },
+                              next: {
+                                block: {
+                                  type: 'js_if_else',
+                                  inputs: {
+                                    COND: {
+                                      block: {
+                                        type: 'js_compare',
+                                        fields: { OP: '===' },
+                                        inputs: {
+                                          A: { block: { type: 'js_var_get', fields: { VAR: 'count' } } },
+                                          B: { block: { type: 'js_number_val', fields: { NUM: 5 } } }
+                                        }
+                                      }
+                                    },
+                                    DO: {
+                                      block: {
+                                        type: 'js_toggle_class',
+                                        fields: { ID: 'card', CLASS_NAME: 'highlight' },
+                                        next: {
+                                          block: {
+                                            type: 'js_alert_log',
+                                            fields: { MODE: 'log' },
+                                            inputs: {
+                                              MSG: { block: { type: 'js_text_val', fields: { TEXT: 'Milestone reached: 5!' } } }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    next: {
+                      block: {
+                        type: 'js_on_click',
+                        fields: { ID: 'reset-btn' },
+                        inputs: {
+                          DO: {
+                            block: {
+                              type: 'js_var_set',
+                              fields: { VAR: 'count' },
+                              inputs: {
+                                VALUE: { block: { type: 'js_number_val', fields: { NUM: 0 } } }
+                              },
+                              next: {
+                                block: {
+                                  type: 'js_change_text',
+                                  fields: { ID: 'counter-display' },
+                                  inputs: {
+                                    TEXT: { block: { type: 'js_text_val', fields: { TEXT: 'Count: 0' } } }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        };
+      }
+
+      // --- Download Helpers (Android SAF Bridge + Browser Fallback) ---
+      function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const res = String(reader.result || '');
+            resolve(res.split(',')[1] || '');
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      async function downloadFile(filename, mimeType, contentOrBlob) {
+        const blob = contentOrBlob instanceof Blob
+          ? contentOrBlob
+          : new Blob([contentOrBlob], { type: mimeType });
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+          const base64 = await blobToBase64(blob);
+          window.AndroidBridge.saveFile(filename, mimeType, base64);
+          return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded ${filename}`, 'success');
+      }
+
+      function buildProjectPayload() {
+        return {
+          app: 'BlockForge',
+          version: 1,
+          projectName: el.projectNameInput.value.trim() || 'Hello World Counter',
+          exportedAt: new Date().toISOString(),
+          workspace: Blockly.serialization.workspaces.save(state.workspace)
+        };
+      }
+
+      function loadProjectPayload(data, sourceLabel = 'project') {
+        if (!data || !data.workspace) {
+          showToast('Invalid BlockForge project file.', 'error');
+          return;
+        }
+        if (data.projectName) {
+          el.projectNameInput.value = data.projectName;
+        }
+        Blockly.serialization.workspaces.load(data.workspace, state.workspace);
+        updateFromWorkspace();
+        saveToLocalStorage();
+        showToast(`Loaded "${el.projectNameInput.value}" from ${sourceLabel}`, 'success');
+      }
+
+      // --- Google Drive Integration ---
+      function updateDriveUi() {
+        const connected = Boolean(state.driveToken);
+        el.driveConnLabel.textContent = connected ? 'Connected to Google Drive' : 'Not connected';
+        el.driveConnSub.textContent = connected
+          ? 'Ready to save & restore files with drive.file scope.'
+          : 'Enter your Web Client ID and sign in.';
+        el.btnSaveToDrive.disabled = !connected;
+        el.btnOpenFromDrive.disabled = !connected;
+      }
+
+      function connectGoogleDrive() {
+        const clientId = el.driveClientIdInput.value.trim();
+        if (!clientId) {
+          showToast('Please enter an OAuth 2.0 Web Client ID first.', 'warn');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY_CLIENT_ID, clientId);
+
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          showToast('Google Identity Services script is still loading or offline.', 'error');
+          return;
+        }
+
+        state.tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'https://www.googleapis.com/auth/drive.file',
+          callback: (resp) => {
+            if (resp && resp.access_token) {
+              state.driveToken = resp.access_token;
+              updateDriveUi();
+              showToast('Connected to Google Drive!', 'success');
+            } else {
+              showToast('Google Drive authorization was cancelled.', 'warn');
+            }
+          },
+          error_callback: (err) => {
+            showToast('Google Sign-In error: ' + (err?.type || 'popup blocked'), 'error');
+          }
+        });
+        state.tokenClient.requestAccessToken({ prompt: 'consent' });
+      }
+
+      async function uploadMultipartToDrive(filename, mimeType, content) {
+        const boundary = 'blockforge_' + Math.random().toString(36).slice(2);
+        const metadata = {
+          name: filename,
+          mimeType: mimeType,
+          appProperties: { app: 'blockforge' }
+        };
+        const body = [
+          `--${boundary}`,
+          'Content-Type: application/json; charset=UTF-8',
+          '',
+          JSON.stringify(metadata),
+          `--${boundary}`,
+          `Content-Type: ${mimeType}`,
+          '',
+          content,
+          `--${boundary}--`
+        ].join('\r\n');
+
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${state.driveToken}`,
+            'Content-Type': `multipart/related; boundary=${boundary}`
+          },
+          body
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(`Drive upload failed (${res.status}): ${text}`);
+        }
+        return res.json();
+      }
+
+      async function saveToGoogleDrive() {
+        if (!state.driveToken) return;
+        const slug = slugify(el.projectNameInput.value);
+        el.btnSaveToDrive.disabled = true;
+        el.btnSaveToDrive.textContent = 'Uploading...';
+        try {
+          const projectJson = JSON.stringify(buildProjectPayload(), null, 2);
+          const standaloneHtml = buildStandaloneHtml(state.generated);
+          await uploadMultipartToDrive(`${slug}.blockforge.json`, 'application/json', projectJson);
+          await uploadMultipartToDrive(`${slug}.html`, 'text/html', standaloneHtml);
+          showToast(`Saved ${slug}.blockforge.json & .html to Drive!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Drive upload failed.', 'error');
+        } finally {
+          el.btnSaveToDrive.disabled = false;
+          el.btnSaveToDrive.textContent = 'Save to Drive (.json + .html)';
+        }
+      }
+
+      async function listDriveProjects() {
+        if (!state.driveToken) return;
+        el.btnOpenFromDrive.disabled = true;
+        el.btnOpenFromDrive.textContent = 'Loading...';
+        try {
+          const query = encodeURIComponent("trashed=false and mimeType='application/json'");
+          const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=25`;
+          const res = await fetch(url, {
+            headers: { 'Authorization': `Bearer ${state.driveToken}` }
+          });
+          if (!res.ok) throw new Error(`Drive list failed (${res.status})`);
+          const data = await res.json();
+          const files = data.files || [];
+
+          el.driveFilesWrap.style.display = 'flex';
+          el.driveFilesList.innerHTML = '';
+
+          if (!files.length) {
+            el.driveFilesList.innerHTML = '<div style="color:var(--text-muted);font-size:12px;padding:8px;">No saved .json projects found in Drive yet.</div>';
+            return;
+          }
+
+          files.forEach((f) => {
+            const row = document.createElement('div');
+            row.className = 'drive-file-item';
+            const meta = document.createElement('div');
+            meta.className = 'drive-file-meta';
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'drive-file-name';
+            nameDiv.textContent = f.name;
+            const dateDiv = document.createElement('div');
+            dateDiv.className = 'drive-file-date';
+            dateDiv.textContent = f.modifiedTime ? new Date(f.modifiedTime).toLocaleString() : '';
+            meta.append(nameDiv, dateDiv);
+
+            const loadBtn = document.createElement('button');
+            loadBtn.className = 'btn btn-primary';
+            loadBtn.style.height = '28px';
+            loadBtn.textContent = 'Load';
+            loadBtn.addEventListener('click', () => openFileFromDrive(f.id, f.name));
+
+            row.append(meta, loadBtn);
+            el.driveFilesList.appendChild(row);
+          });
+        } catch (err) {
+          showToast(err.message || 'Could not query Drive files.', 'error');
+        } finally {
+          el.btnOpenFromDrive.disabled = false;
+          el.btnOpenFromDrive.textContent = 'Open from Drive';
+        }
+      }
+
+      async function openFileFromDrive(fileId, fileName) {
+        try {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+            headers: { 'Authorization': `Bearer ${state.driveToken}` }
+          });
+          if (!res.ok) throw new Error(`Failed to download ${fileName}`);
+          const json = await res.json();
+          loadProjectPayload(json, 'Google Drive');
+          el.driveModal.classList.remove('open');
+        } catch (err) {
+          showToast(err.message || 'Failed to load Drive project.', 'error');
+        }
+      }
+
+      // --- Initialization ---
+      function initStudio() {
+        if (typeof Blockly === 'undefined') {
+          showToast('Blockly failed to load from CDN. Check internet connection.', 'error');
+          if (window.AndroidBridge && window.AndroidBridge.onStudioError) {
+            window.AndroidBridge.onStudioError('Blockly CDN unavailable');
+          }
+          return;
+        }
+
+        defineCustomBlocks();
+
+        const darkTheme = Blockly.Theme.defineTheme('blockforgeDark', {
+          base: Blockly.Themes.Classic,
+          componentStyles: {
+            workspaceBackgroundColour: '#0d1326',
+            toolboxBackgroundColour: '#11182c',
+            toolboxForegroundColour: '#f1f5f9',
+            flyoutBackgroundColour: '#151e36',
+            flyoutForegroundColour: '#f1f5f9',
+            flyoutOpacity: 0.96,
+            scrollbarColour: '#334155',
+            insertionMarkerColour: '#3b82f6',
+            insertionMarkerOpacity: 0.4,
+            cursorColour: '#f59e0b'
+          },
+          fontStyle: {
+            family: 'Inter, system-ui, sans-serif',
+            weight: '600',
+            size: 12
+          }
+        });
+
+        state.workspace = Blockly.inject(el.blocklyDiv, {
+          toolbox: document.getElementById('toolbox'),
+          theme: darkTheme,
+          renderer: 'zelos',
+          grid: { spacing: 24, length: 3, colour: '#1e2948', snap: true },
+          zoom: { controls: true, wheel: true, startScale: 0.92, maxScale: 1.8, minScale: 0.45, scaleSpeed: 1.15 },
+          trashcan: true,
+          move: { scrollbars: true, drag: true, wheel: true }
+        });
+
+        // Restore from localStorage or load Starter Hello World Counter
+        const savedClientId = localStorage.getItem(STORAGE_KEY_CLIENT_ID);
+        if (savedClientId) el.driveClientIdInput.value = savedClientId;
+        el.currentOriginText.textContent = window.location.origin || 'https://blockforge.local';
+
+        const savedRaw = localStorage.getItem(STORAGE_KEY_WORKSPACE);
+        if (savedRaw) {
+          try {
+            const parsed = JSON.parse(savedRaw);
+            if (parsed.projectName) el.projectNameInput.value = parsed.projectName;
+            if (parsed.workspace) {
+              Blockly.serialization.workspaces.load(parsed.workspace, state.workspace);
+            } else {
+              Blockly.serialization.workspaces.load(getStarterWorkspaceState(), state.workspace);
+            }
+          } catch (_) {
+            Blockly.serialization.workspaces.load(getStarterWorkspaceState(), state.workspace);
+          }
+        } else {
+          Blockly.serialization.workspaces.load(getStarterWorkspaceState(), state.workspace);
+        }
+
+        state.workspace.addChangeListener((event) => {
+          if (event.isUiEvent) return;
+          updateFromWorkspace();
+        });
+
+        updateFromWorkspace();
+        setTimeout(() => Blockly.svgResize(state.workspace), 80);
+
+        // Toolbar Listeners
+        el.projectNameInput.addEventListener('input', updateFromWorkspace);
+        document.getElementById('btnUndo').addEventListener('click', () => state.workspace.undo(false));
+        document.getElementById('btnRedo').addEventListener('click', () => state.workspace.undo(true));
+        document.getElementById('btnZoomIn').addEventListener('click', () => state.workspace.zoomCenter(1));
+        document.getElementById('btnZoomOut').addEventListener('click', () => state.workspace.zoomCenter(-1));
+        document.getElementById('btnZoomReset').addEventListener('click', () => state.workspace.zoomToFit());
+        document.getElementById('btnResetStarter').addEventListener('click', () => {
+          el.projectNameInput.value = 'Hello World Counter';
+          Blockly.serialization.workspaces.load(getStarterWorkspaceState(), state.workspace);
+          updateFromWorkspace();
+          showToast('Restored Hello World Interactive Counter', 'info');
+        });
+
+        document.getElementById('btnRunPreview').addEventListener('click', () => {
+          runPreview();
+          showToast('Preview refreshed', 'info');
+        });
+
+        document.getElementById('btnClearConsole').addEventListener('click', clearConsole);
+
+        // Code Tabs
+        document.querySelectorAll('.code-tab').forEach((tabBtn) => {
+          tabBtn.addEventListener('click', () => {
+            document.querySelectorAll('.code-tab').forEach((b) => {
+              b.classList.remove('active');
+              b.setAttribute('aria-selected', 'false');
+            });
+            tabBtn.classList.add('active');
+            tabBtn.setAttribute('aria-selected', 'true');
+            state.activeCodeTab = tabBtn.dataset.tab;
+            renderCodeInspector();
+          });
+        });
+
+        document.getElementById('btnCopyCode').addEventListener('click', async () => {
+          const text = state.generated[state.activeCodeTab] || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast(`Copied ${state.activeCodeTab.toUpperCase()} to clipboard`, 'success');
+          } catch (_) {
+            showToast('Clipboard copy unavailable in this context', 'warn');
+          }
+        });
+
+        // Export Standalone HTML
+        document.getElementById('btnExportHtml').addEventListener('click', () => {
+          const slug = slugify(el.projectNameInput.value);
+          downloadFile(`${slug}.html`, 'text/html', buildStandaloneHtml(state.generated));
+        });
+
+        // Save .json
+        document.getElementById('btnSaveJson').addEventListener('click', () => {
+          const slug = slugify(el.projectNameInput.value);
+          downloadFile(`${slug}.blockforge.json`, 'application/json', JSON.stringify(buildProjectPayload(), null, 2));
+        });
+
+        // Load .json
+        document.getElementById('btnLoadJson').addEventListener('click', () => {
+          el.fileInputJson.value = '';
+          el.fileInputJson.click();
+        });
+
+        el.fileInputJson.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              loadProjectPayload(JSON.parse(String(reader.result)), 'file');
+            } catch (_) {
+              showToast('Could not parse JSON project file.', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Download Source ZIP
+        document.getElementById('btnDownloadZip').addEventListener('click', async () => {
+          if (typeof JSZip === 'undefined') {
+            showToast('JSZip is unavailable. Check internet connection.', 'error');
+            return;
+          }
+          const slug = slugify(el.projectNameInput.value);
+          const zip = new JSZip();
+          zip.file('index.html', state.generated.html);
+          zip.file('style.css', state.generated.css);
+          zip.file('script.js', state.generated.js);
+          zip.file('project.json', JSON.stringify(buildProjectPayload(), null, 2));
+          const blob = await zip.generateAsync({ type: 'blob' });
+          await downloadFile(`${slug}-source.zip`, 'application/zip', blob);
+        });
+
+        // Google Drive Modal
+        document.getElementById('btnDriveModal').addEventListener('click', () => {
+          el.driveModal.classList.add('open');
+        });
+        document.getElementById('btnCloseDriveModal').addEventListener('click', () => {
+          el.driveModal.classList.remove('open');
+        });
+        el.driveModal.addEventListener('click', (e) => {
+          if (e.target === el.driveModal) el.driveModal.classList.remove('open');
+        });
+        el.driveClientIdInput.addEventListener('change', () => {
+          localStorage.setItem(STORAGE_KEY_CLIENT_ID, el.driveClientIdInput.value.trim());
+        });
+        document.getElementById('btnConnectDrive').addEventListener('click', connectGoogleDrive);
+        el.btnSaveToDrive.addEventListener('click', saveToGoogleDrive);
+        el.btnOpenFromDrive.addEventListener('click', listDriveProjects);
+
+        // Mobile Tabs
+        document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.mobile-tab-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            el.workspaceMain.setAttribute('data-mobile-view', btn.dataset.view);
+            setTimeout(() => Blockly.svgResize(state.workspace), 40);
+          });
+        });
+
+        // Desktop Pane Resizer
+        const resizer = document.getElementById('paneResizer');
+        const leftPane = document.querySelector('.pane-editor');
+        const rightPane = document.querySelector('.pane-right');
+        let isDragging = false;
+        resizer.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          resizer.classList.add('dragging');
+          resizer.setPointerCapture(e.pointerId);
+        });
+        resizer.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const rect = el.workspaceMain.getBoundingClientRect();
+          const ratio = Math.min(0.75, Math.max(0.28, (e.clientX - rect.left) / rect.width));
+          leftPane.style.flex = `${ratio}`;
+          rightPane.style.flex = `${1 - ratio}`;
+          Blockly.svgResize(state.workspace);
+        });
+        resizer.addEventListener('pointerup', () => {
+          isDragging = false;
+          resizer.classList.remove('dragging');
+        });
+
+        // Console Bridge Listener from Preview Iframe
+        window.addEventListener('message', (event) => {
+          if (event.data && event.data.source === 'blockforge-preview') {
+            appendConsole(event.data.level || 'log', event.data.text || '');
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          if (state.workspace) Blockly.svgResize(state.workspace);
+        });
+
+        if (window.AndroidBridge && window.AndroidBridge.onStudioReady) {
+          window.AndroidBridge.onStudioReady();
+        }
+      }
+
+      window.BlockForgeBridge = {
+        loadJsonString: function (jsonStr) {
+          try {
+            loadProjectPayload(JSON.parse(jsonStr), 'Android file');
+          } catch (_) {
+            showToast('Invalid JSON file.', 'error');
+          }
+        }
+      };
+
+      window.addEventListener('DOMContentLoaded', initStudio);
+    })();
+  </script>
+</body>
+</html>
